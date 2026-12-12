@@ -1,0 +1,14 @@
+name: Swift package
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  apple:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: maxim-lobanov/setup-xcode@v1
+        with:
+          xcode-version: latest-stable
+      - name: Test on macOS and iOS Simulator
+        run: Scripts/test-apple.sh
