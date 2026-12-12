@@ -93,6 +93,10 @@ private struct PurchaseList: View {
                 }
             }
         }
+        #if os(macOS)
+            // macOS can reuse the empty list’s cached row height and clip product details.
+            .id(items.isEmpty)
+        #endif
         .overlay { if loading { ProgressView("Loading purchases…") } }
         .navigationTitle("Purchases")
         .searchable(text: $query, prompt: "Name, product ID or status")

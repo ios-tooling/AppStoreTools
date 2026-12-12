@@ -142,7 +142,11 @@ private struct WorkspaceView: View {
                         }
                     }
                     .navigationTitle("StoreDesk")
-                    .searchable(text: $query, prompt: "App or bundle ID")
+                    #if os(macOS)
+                        .searchable(text: $query, placement: .sidebar, prompt: "App or bundle ID")
+                    #else
+                        .searchable(text: $query, prompt: "App or bundle ID")
+                    #endif
                     .toolbar {
                         Button("Refresh apps", systemImage: "arrow.clockwise") {
                             Task { await refresh(account) }
