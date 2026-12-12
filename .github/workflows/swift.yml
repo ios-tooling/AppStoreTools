@@ -12,3 +12,25 @@ jobs:
           xcode-version: latest-stable
       - name: Test on macOS and iOS Simulator
         run: Scripts/test-apple.sh
+
+  example:
+    name: StoreDesk on ${{ matrix.platform }}
+    runs-on: macos-15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: macOS
+            destination: platform=macOS
+          - platform: iOS Simulator
+            destination: generic/platform=iOS Simulator
+    steps:
+      - uses: actions/checkout@v4
+      - uses: maxim-lobanov/setup-xcode@v1
+        with:
+          xcode-version: latest-stable
+      - name: Build the SwiftUI app
+        run: |
+          xcodebuild -project Examples/StoreDesk/StoreDesk.xcodeproj -scheme StoreDesk \
+            -configuration Debug -destination "${{ matrix.destination }}" \
+            -derivedDataPath "$RUNNER_TEMP/StoreDesk" CODE_SIGNING_ALLOWED=NO build

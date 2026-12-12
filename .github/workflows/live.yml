@@ -1,0 +1,59 @@
+name: Live App Store Connect reads
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  purchases:
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
+    runs-on: macos-15
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - name: Build tests without App Store credentials
+        shell: bash
+        run: |
+          set -euo pipefail
+          for xcode in /Applications/Xcode_26*.app; do
+            if [[ -d "$xcode" && "$xcode" != *beta* ]]; then
+              export DEVELOPER_DIR="$xcode/Contents/Developer"
+            fi
+          done
+          if [[ -n "${DEVELOPER_DIR:-}" ]]; then
+            echo "DEVELOPER_DIR=$DEVELOPER_DIR" >> "$GITHUB_ENV"
+          fi
+          swift build --build-tests --force-resolved-versions
+      - name: Read an app's purchase list and first product
+        shell: bash
+        env:
+          ASC_APP_ID: ${{ secrets.ASC_APP_ID }}
+          ASC_TOKEN: ${{ secrets.ASC_TOKEN }}
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_PRIVATE_KEY: ${{ secrets.ASC_PRIVATE_KEY }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+        run: |
+          set +x
+          set -euo pipefail
+          umask 077
+          unset ASC_KEY_PATH
+          : "${ASC_APP_ID:?Set the ASC_APP_ID secret}"
+          if [[ -n "$ASC_TOKEN" ]]; then
+            unset ASC_PRIVATE_KEY ASC_KEY_ID ASC_ISSUER_ID
+          else
+            unset ASC_TOKEN
+            : "${ASC_KEY_ID:?Set ASC_TOKEN or supply ASC_KEY_ID and ASC_PRIVATE_KEY}"
+            : "${ASC_PRIVATE_KEY:?Set the ASC_PRIVATE_KEY secret}"
+            if [[ -z "$ASC_ISSUER_ID" ]]; then unset ASC_ISSUER_ID; fi
+            key_path=$(mktemp "$RUNNER_TEMP/asc.XXXXXXXX")
+            trap 'rm -f "$key_path"' EXIT
+            printf '%s\n' "$ASC_PRIVATE_KEY" > "$key_path"
+            unset ASC_PRIVATE_KEY
+            export ASC_KEY_PATH="$key_path"
+          fi
+          # Suppress API details and fail if the test was skipped or did not match.
+          APPSTORETOOLS_LIVE=1 swift test --skip-build --force-resolved-versions --disable-xctest \
+            --filter liveInAppPurchaseReads 2>&1 | awk '/liveInAppPurchaseReads.*passed/ { ok=1 } END { exit !ok }'

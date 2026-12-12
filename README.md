@@ -1,5 +1,7 @@
 # AppStoreTools
 
+[StoreDesk](Examples/StoreDesk/README.md) is a SwiftUI example for macOS 14+ and iOS 17+. Open `Examples/StoreDesk/StoreDesk.xcodeproj` in Xcode 26 or later to browse apps, manage purchases and subscriptions, and prepare products for review. Confirmed changes affect your App Store Connect account.
+
 ## Connect
 
 Use Swift 6.2, iOS 15+ or macOS 14+. Add the local package to Xcode and link the **AppStoreTools** library. All HTTP requests, including CSV downloads and signed uploads, go through [Convey](https://github.com/ios-tooling/Convey). Use one client per credential.
@@ -134,7 +136,7 @@ By default GET requests retry at most twice for transient URL errors and HTTP 40
 
 - Run `swift test` and `swift test -c release` for offline tests. The generated route tests cover methods, paths, query keys, authorization, body presence and response format. All 261 JSON methods decode typed fixtures generated from 168 Apple response schemas. Tests of deprecated methods intentionally emit warnings.
 - Run `Scripts/test-apple.sh` with Xcode 26 or newer and an installed iPhone runtime to test macOS and iOS Simulator, including the Convey adapter. Set `IOS_SIMULATOR_UDID` to choose a particular simulator. Linux runs offline fixtures using Swift Crypto for signing tests. Live transport is Apple-only.
-- For the opt-in read-only smoke test on a trusted Mac, supply `ASC_APP_ID` (numeric Apple ID) and either `ASC_TOKEN` or both `ASC_KEY_ID` and `ASC_KEY_PATH` through your environment. Supply `ASC_ISSUER_ID` only for team keys. Run `APPSTORETOOLS_LIVE=1 swift test --filter liveInAppPurchaseReads`. This requests at most one purchase and reads that product's details if present. It never submits or changes products.
+- For the opt-in read-only smoke test on a trusted Mac, supply `ASC_APP_ID` (numeric Apple ID) and either `ASC_TOKEN` or both `ASC_KEY_ID` and `ASC_KEY_PATH` through your environment. Supply `ASC_ISSUER_ID` only for team keys. Run `APPSTORETOOLS_LIVE=1 swift test --filter liveInAppPurchaseReads`. This requests at most one purchase and reads that product's details if present. It never submits or changes products. See [Live testing](LiveTesting.md) for the manual GitHub Actions option.
 
 ## Development
 

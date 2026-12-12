@@ -1,0 +1,142 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {};
+	objectVersion = 77;
+	objects = {
+		AA1000000000000000000001 /* Project object */ = {
+			isa = PBXProject;
+			attributes = { BuildIndependentTargetsInParallel = YES; LastUpgradeCheck = 2600; };
+			buildConfigurationList = AA1000000000000000000010;
+			developmentRegion = en;
+			knownRegions = (en, Base,);
+			mainGroup = AA1000000000000000000002;
+			minimizedProjectReferenceProxies = 1;
+			packageReferences = (AA1000000000000000000020 /* AppStoreTools */,);
+			preferredProjectObjectVersion = 77;
+			productRefGroup = AA1000000000000000000003;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (AA1000000000000000000005 /* StoreDesk */,);
+		};
+		AA1000000000000000000002 = {
+			isa = PBXGroup;
+			children = (AA1000000000000000000004, AA1000000000000000000016, AA1000000000000000000003,);
+			sourceTree = "<group>";
+		};
+		AA1000000000000000000003 = {
+			isa = PBXGroup;
+			children = (AA1000000000000000000006,);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		AA1000000000000000000004 /* StoreDesk */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = StoreDesk;
+			sourceTree = "<group>";
+		};
+		AA1000000000000000000005 /* StoreDesk */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = AA1000000000000000000011;
+			buildPhases = (AA1000000000000000000007, AA1000000000000000000008, AA1000000000000000000009,);
+			buildRules = ();
+			dependencies = ();
+			fileSystemSynchronizedGroups = (AA1000000000000000000004,);
+			name = StoreDesk;
+			packageProductDependencies = (AA1000000000000000000021,);
+			productName = StoreDesk;
+			productReference = AA1000000000000000000006;
+			productType = "com.apple.product-type.application";
+		};
+		AA1000000000000000000006 /* StoreDesk.app */ = {
+			isa = PBXFileReference;
+			explicitFileType = wrapper.application;
+			includeInIndex = 0;
+			path = StoreDesk.app;
+			sourceTree = BUILT_PRODUCTS_DIR;
+		};
+		AA1000000000000000000007 = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = ();
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		AA1000000000000000000008 = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (AA1000000000000000000022,);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		AA1000000000000000000009 = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = ();
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		AA1000000000000000000010 = {
+			isa = XCConfigurationList;
+			buildConfigurations = (AA1000000000000000000012, AA1000000000000000000013,);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		AA1000000000000000000011 = {
+			isa = XCConfigurationList;
+			buildConfigurations = (AA1000000000000000000014, AA1000000000000000000015,);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		AA1000000000000000000012 = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CLANG_ENABLE_MODULES = YES;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_TESTABILITY = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG $(inherited)";
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+			};
+			name = Debug;
+		};
+		AA1000000000000000000013 = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CLANG_ENABLE_MODULES = YES;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				SWIFT_COMPILATION_MODE = wholemodule;
+			};
+			name = Release;
+		};
+		AA1000000000000000000014 = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = AA1000000000000000000016;
+			buildSettings = {};
+			name = Debug;
+		};
+		AA1000000000000000000015 = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = AA1000000000000000000016;
+			buildSettings = {};
+			name = Release;
+		};
+		AA1000000000000000000016 /* StoreDesk.xcconfig */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = text.xcconfig;
+			path = StoreDesk.xcconfig;
+			sourceTree = SOURCE_ROOT;
+		};
+		AA1000000000000000000020 /* AppStoreTools */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = "../..";
+		};
+		AA1000000000000000000021 /* AppStoreTools */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = AA1000000000000000000020;
+			productName = AppStoreTools;
+		};
+		AA1000000000000000000022 /* AppStoreTools in Frameworks */ = {
+			isa = PBXBuildFile;
+			productRef = AA1000000000000000000021;
+		};
+	};
+	rootObject = AA1000000000000000000001;
+}

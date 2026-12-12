@@ -1,0 +1,387 @@
+import AppStoreTools
+import Foundation
+import SwiftUI
+import UniformTypeIdentifiers
+
+@main
+struct StoreDeskApp: SwiftUI.App {
+    var body: some Scene {
+        WindowGroup {
+            WorkspaceView()
+                .tint(.teal)
+                #if os(macOS)
+                .frame(minWidth: 760, minHeight: 560)
+                #endif
+        }
+    }
+}
+
+enum StoreIssue {
+    // Avoid presenting private token material, signed URLs or raw response bodies.
+    static func message(_ error: Error) -> String {
+        if error is AppStoreTokenProvider.ConfigurationError {
+            return "Check the key file, key ID and account type."
+        }
+        if let failure = error as? AppStoreError {
+            switch failure {
+            case .http(let status, _, let retryAfter):
+                switch status {
+                case 401: return "The credentials were rejected or expired. Connect again with a valid key or token."
+                case 403: return "This account does not have permission for that action."
+                case 404: return "This item is unavailable. Refresh the catalog."
+                case 409: return "The change conflicts with the current App Store Connect record. Refresh and check its status."
+                case 429:
+                    if let seconds = retryAfter.flatMap(Int.init) {
+                        return "Too many requests. Wait \(seconds) seconds before trying again."
+                    }
+                    return "Apple’s request limit was reached. Try again later."
+                default: return "Apple returned HTTP \(status). Check the record and try again."
+                }
+            case .invalidToken: return "Enter a raw JWT without the Bearer prefix."
+            case .invalidInput: return "Check your entries and try again."
+            default: return "App Store Connect returned an unexpected response."
+            }
+        }
+        if let failure = error as? PurchasePricingError {
+            switch failure {
+            case .priceUnavailable: return "Apple doesn’t offer that price in the selected storefront."
+            case .ambiguousPrice: return "Multiple price points match. Select one in App Store Connect."
+            case .complexSchedule: return "Edit regional or scheduled prices directly in App Store Connect."
+            }
+        }
+        if let failure = error as? PurchaseWorkflowError {
+            switch failure {
+            case .conflictingReviewScreenshot: return "A different screenshot already exists. Review it in App Store Connect."
+            case .cannotSubmit: return "This purchase is no longer ready to submit. Refresh to check its status."
+            default: return "This product conflicts with the current catalog. Refresh before making changes."
+            }
+        }
+        if error is SubscriptionCatalogError {
+            return "Check for duplicate records and verify the price point for this storefront and plan."
+        }
+        if error is URLError { return "The connection failed. Check your network and refresh." }
+        return "The request could not be completed. Check App Store Connect for the latest status."
+    }
+}
+
+private struct Account: Identifiable {
+    let id = UUID()
+    let name: String
+    let client: AppStoreClient
+    var apps: [AppStoreTools.App]
+}
+
+private struct WorkspaceView: View {
+    @State private var accounts = [Account]()
+    @State private var accountID: UUID?
+    @State private var appID: String?
+    @State private var query = ""
+    @State private var adding = false
+    @State private var refreshing = false
+    @State private var problem: String?
+
+    private var account: Account? {
+        accounts.first { $0.id == accountID }
+    }
+
+    var body: some View {
+        Group {
+            if let account {
+                NavigationSplitView {
+                    let filtered = account.apps.filter {
+                        query.isEmpty || $0.name.localizedCaseInsensitiveContains(query)
+                            || $0.bundleID.localizedCaseInsensitiveContains(query)
+                    }
+                    List(selection: $appID) {
+                        Section {
+                            Menu {
+                                ForEach(accounts) { item in
+                                    Button {
+                                        select(item)
+                                    } label: {
+                                        Label(item.name, systemImage: item.id == account.id ? "checkmark" : "person")
+                                    }
+                                }
+                                Divider()
+                                Button("Add account", systemImage: "plus") { adding = true }
+                                Button("Disconnect", systemImage: "rectangle.portrait.and.arrow.right", role: .destructive) {
+                                    accounts.removeAll { $0.id == account.id }
+                                    select(accounts.first)
+                                }
+                            } label: {
+                                Label(account.name, systemImage: "person.crop.circle.fill")
+                                    .font(.headline).lineLimit(1)
+                            }
+                            .disabled(refreshing)
+                        }
+                        Section("Apps · \(account.apps.count)") {
+                            if let problem {
+                                Text(problem).foregroundStyle(.orange)
+                            }
+                            if account.apps.isEmpty {
+                                Text("No accessible apps. Check the account’s permissions.").foregroundStyle(.secondary)
+                            } else if filtered.isEmpty {
+                                ContentUnavailableView.search(text: query)
+                            }
+                            ForEach(filtered) { app in
+                                NavigationLink(value: app.id) {
+                                    VStack(alignment: .leading, spacing: 4) {
+                                        Text(app.name).font(.headline)
+                                        Text(app.bundleID).font(.caption.monospaced()).foregroundStyle(.secondary)
+                                    }
+                                    .padding(.vertical, 4)
+                                }
+                            }
+                        }
+                    }
+                    .navigationTitle("StoreDesk")
+                    .searchable(text: $query, prompt: "App or bundle ID")
+                    .toolbar {
+                        Button("Refresh apps", systemImage: "arrow.clockwise") {
+                            Task { await refresh(account) }
+                        }
+                        .disabled(refreshing)
+                    }
+                } detail: {
+                    if let app = account.apps.first(where: { $0.id == appID }) {
+                        NavigationStack {
+                            CatalogView(account: account, app: app)
+                        }
+                        .id(account.id.uuidString + app.id)
+                    } else {
+                        ContentUnavailableView("Choose an app", systemImage: "square.grid.2x2",
+                                               description: Text("Select an app to manage its catalog."))
+                    }
+                }
+            } else {
+                ConnectView(onConnect: add)
+            }
+        }
+        .sheet(isPresented: $adding) {
+            ConnectView(onConnect: add, cancel: { adding = false })
+                #if os(macOS)
+                .frame(width: 500, height: 610)
+                #endif
+        }
+    }
+
+    private func add(_ account: Account) {
+        accounts.append(account)
+        select(account)
+        adding = false
+    }
+
+    private func select(_ account: Account?) {
+        query = ""
+        problem = nil
+        accountID = account?.id
+        #if os(macOS)
+        appID = account?.apps.first?.id
+        #else
+        appID = nil
+        #endif
+    }
+
+    private func refresh(_ account: Account) async {
+        guard !refreshing else { return }
+        refreshing = true
+        defer { refreshing = false }
+        do {
+            let apps = try await account.client.apps().sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
+            guard let index = accounts.firstIndex(where: { $0.id == account.id }) else { return }
+            accounts[index].apps = apps
+            if !apps.contains(where: { $0.id == appID }) { appID = nil }
+            problem = nil
+        } catch {
+            problem = StoreIssue.message(error)
+        }
+    }
+}
+
+private struct CatalogView: View {
+    let account: Account
+    let app: AppStoreTools.App
+
+    var body: some View {
+        List {
+            Section {
+                HStack(spacing: 16) {
+                    Image(systemName: "shippingbox.fill")
+                        .font(.largeTitle).foregroundStyle(.teal)
+                        .frame(width: 62, height: 62)
+                        .background(.teal.opacity(0.12), in: RoundedRectangle(cornerRadius: 16))
+                    VStack(alignment: .leading, spacing: 6) {
+                        Text(app.name).font(.title2.bold())
+                        Text(app.bundleID).font(.callout.monospaced()).textSelection(.enabled)
+                        Text(account.name).font(.subheadline).foregroundStyle(.secondary)
+                    }
+                }
+                .padding(.vertical, 12)
+            }
+            Section("Catalog") {
+                NavigationLink {
+                    ProductsView(client: account.client, app: app)
+                } label: {
+                    row("Purchases", "Products, localizations, prices and review", "bag.fill")
+                }
+                NavigationLink {
+                    SubscriptionsView(client: account.client, app: app)
+                } label: {
+                    row("Subscriptions", "Groups, renewal plans and availability", "calendar.badge.clock")
+                }
+            }
+            Section {
+                LabeledContent("Apple ID", value: app.id).textSelection(.enabled)
+            } footer: {
+                Text("Connected to App Store Connect. Confirmed changes apply to this live account.")
+            }
+        }
+        .navigationTitle("Catalog")
+    }
+
+    private func row(_ title: String, _ detail: String, _ symbol: String) -> some View {
+        HStack(spacing: 14) {
+            Image(systemName: symbol).font(.title2).foregroundStyle(.teal).frame(width: 32)
+            VStack(alignment: .leading, spacing: 4) {
+                Text(title).font(.headline)
+                Text(detail).font(.subheadline).foregroundStyle(.secondary)
+            }
+        }
+        .padding(.vertical, 9)
+    }
+}
+
+private struct ConnectView: View {
+    let onConnect: (Account) -> Void
+    var cancel: (() -> Void)? = nil
+
+    private enum Credential { case token, team, individual }
+
+    @State private var credential = Credential.token
+    @State private var name = ""
+    @State private var token = ""
+    @State private var keyID = ""
+    @State private var issuer = ""
+    @State private var keyPEM = ""
+    @State private var choosingKey = false
+    @State private var problem: String?
+    @State private var busy = false
+
+    private var canConnect: Bool {
+        guard !busy, !name.trimmed.isEmpty else { return false }
+        switch credential {
+        case .token: return !token.trimmed.isEmpty
+        case .individual: return !keyID.trimmed.isEmpty && !keyPEM.isEmpty
+        case .team: return !keyID.trimmed.isEmpty && !issuer.trimmed.isEmpty && !keyPEM.isEmpty
+        }
+    }
+
+    var body: some View {
+        ZStack {
+            LinearGradient(colors: [.teal.opacity(0.13), .clear], startPoint: .topLeading, endPoint: .bottomTrailing)
+                .ignoresSafeArea()
+            ScrollView {
+                VStack(alignment: .leading, spacing: 20) {
+                    Image(systemName: "shippingbox.fill")
+                        .font(.system(size: 34)).foregroundStyle(.white)
+                        .frame(width: 64, height: 64)
+                        .background(.teal.gradient, in: RoundedRectangle(cornerRadius: 16))
+                    VStack(alignment: .leading, spacing: 6) {
+                        Text("StoreDesk").font(.largeTitle.bold())
+                        Text("Manage purchases and subscriptions in App Store Connect.").foregroundStyle(.secondary)
+                    }
+                    VStack(alignment: .leading, spacing: 14) {
+                        Text("Connect an account").font(.headline)
+                        TextField("Account label", text: $name)
+                        #if os(macOS)
+                        Picker("Sign in with", selection: $credential) {
+                            Text("JWT").tag(Credential.token)
+                            Text("Team key").tag(Credential.team)
+                            Text("Individual key").tag(Credential.individual)
+                        }
+                        .pickerStyle(.segmented).labelsHidden()
+                        #endif
+                        if credential == .token {
+                            SecureField("Short-lived JWT", text: $token)
+                                .autocorrectionDisabled()
+                            Text("Enter a raw token without the Bearer prefix. Reconnect when it expires.")
+                                .font(.caption).foregroundStyle(.secondary)
+                        } else {
+                            TextField("Key ID", text: $keyID)
+                            if credential == .team { TextField("Issuer ID", text: $issuer) }
+                            Button(keyPEM.isEmpty ? "Choose .p8 file…" : "Replace .p8 file…",
+                                   systemImage: keyPEM.isEmpty ? "key" : "checkmark.circle") { choosingKey = true }
+                        }
+                        if let problem {
+                            Label(problem, systemImage: "exclamationmark.triangle").foregroundStyle(.orange)
+                                .font(.callout)
+                        }
+                        Button {
+                            Task { await connect() }
+                        } label: {
+                            Text(busy ? "Connecting…" : "Connect")
+                                .frame(maxWidth: .infinity)
+                        }
+                        .buttonStyle(.borderedProminent)
+                        .disabled(!canConnect)
+                        if let cancel { Button("Cancel", action: cancel) }
+                    }
+                    .controlSize(.large)
+                    .textFieldStyle(.roundedBorder)
+                    .padding(20)
+                    .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 18))
+                    .disabled(busy)
+                    Label("Credentials stay in memory for this session.", systemImage: "lock")
+                        .font(.caption).foregroundStyle(.secondary)
+                }
+                .frame(maxWidth: 410)
+                .padding(24)
+                .frame(maxWidth: .infinity)
+            }
+            .defaultScrollAnchor(.center)
+        }
+        .interactiveDismissDisabled(busy)
+        .fileImporter(isPresented: $choosingKey, allowedContentTypes: [.data]) { result in
+            do {
+                let file = try result.get()
+                let scoped = file.startAccessingSecurityScopedResource()
+                defer { if scoped { file.stopAccessingSecurityScopedResource() } }
+                guard file.pathExtension.lowercased() == "p8",
+                      let size = try file.resourceValues(forKeys: [.fileSizeKey]).fileSize, size <= 16384
+                else { throw AppStoreError.invalidInput }
+                keyPEM = try String(contentsOf: file, encoding: .utf8)
+                problem = nil
+            } catch {
+                keyPEM = ""
+                problem = "Choose a readable .p8 key from App Store Connect."
+            }
+        }
+    }
+
+    private func connect() async {
+        guard canConnect else { return }
+        busy = true
+        defer { busy = false }
+        do {
+            let client: AppStoreClient
+            if credential == .token {
+                let jwt = token.trimmed
+                client = AppStoreClient(tokenProvider: { jwt })
+            } else {
+                let kind: AppStoreTokenProvider.Kind = credential == .team ? .team(issuerID: issuer.trimmed) : .individual
+                let provider = try AppStoreTokenProvider(keyID: keyID.trimmed, kind: kind, privateKeyPEM: keyPEM)
+                client = AppStoreClient(tokenProvider: provider)
+            }
+            let apps = try await client.apps().sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
+            token = ""
+            keyPEM = ""
+            onConnect(Account(name: name.trimmed, client: client, apps: apps))
+        } catch {
+            problem = StoreIssue.message(error)
+        }
+    }
+}
+
+private extension String {
+    var trimmed: String { trimmingCharacters(in: .whitespacesAndNewlines) }
+}
