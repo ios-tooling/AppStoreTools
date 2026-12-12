@@ -1,5 +1,6 @@
 import AppStoreTools
 import Foundation
+import Observation
 import SwiftUI
 import UniformTypeIdentifiers
 
@@ -71,7 +72,13 @@ private struct Account: Identifiable {
     var apps: [AppStoreTools.App]
 }
 
+// A subscription change runs inline, so lock the window's selection until the write finishes.
+@MainActor @Observable final class CatalogActivity {
+    var savingSubscription = false
+}
+
 private struct WorkspaceView: View {
+    @State private var activity = CatalogActivity()
     @State private var accounts = [Account]()
     @State private var accountID: UUID?
     @State private var appID: String?
@@ -153,12 +160,14 @@ private struct WorkspaceView: View {
                                                description: Text("Select an app to manage its catalog."))
                     }
                 }
+                .disabled(activity.savingSubscription)
+                .environment(activity)
             } else {
                 ConnectView(onConnect: add)
             }
         }
         .sheet(isPresented: $adding) {
-            ConnectView(onConnect: add, cancel: { adding = false })
+            ConnectView(onConnect: add, cancel: { adding = false }, existingNames: accounts.map(\.name))
                 #if os(macOS)
                 .frame(width: 500, height: 610)
                 #endif
@@ -254,6 +263,7 @@ private struct CatalogView: View {
 private struct ConnectView: View {
     let onConnect: (Account) -> Void
     var cancel: (() -> Void)? = nil
+    var existingNames: [String] = []
 
     private enum Credential { case token, team, individual }
 
@@ -267,8 +277,12 @@ private struct ConnectView: View {
     @State private var problem: String?
     @State private var busy = false
 
+    private var duplicateName: Bool {
+        existingNames.contains { $0.localizedCaseInsensitiveCompare(name.trimmed) == .orderedSame }
+    }
+
     private var canConnect: Bool {
-        guard !busy, !name.trimmed.isEmpty else { return false }
+        guard !busy, !name.trimmed.isEmpty, !duplicateName else { return false }
         switch credential {
         case .token: return !token.trimmed.isEmpty
         case .individual: return !keyID.trimmed.isEmpty && !keyPEM.isEmpty
@@ -293,6 +307,10 @@ private struct ConnectView: View {
                     VStack(alignment: .leading, spacing: 14) {
                         Text("Connect an account").font(.headline)
                         TextField("Account label", text: $name)
+                        if duplicateName {
+                            Text("Choose a different label or disconnect the existing account first.")
+                                .font(.caption).foregroundStyle(.orange)
+                        }
                         #if os(macOS)
                         Picker("Sign in with", selection: $credential) {
                             Text("JWT").tag(Credential.token)

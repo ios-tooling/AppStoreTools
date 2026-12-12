@@ -213,7 +213,14 @@ private struct SubscriptionTranslations: View {
     }
 }
 
+private struct StaleAvailability: Error {}
+
 private struct SubscriptionPlanScreen: View {
+    private struct Availability: Equatable {
+        let territories: Set<String>
+        let future: Bool
+    }
+
     let api: InAppPurchases
     let product: SubscriptionProduct
     let plan: SubscriptionPlanType
@@ -221,7 +228,7 @@ private struct SubscriptionPlanScreen: View {
     @State private var price = ""
     @State private var preserve = true
     @State private var storefronts = ""
-    @State private var original: Set<String>?
+    @State private var original: Availability?
     @State private var future = false
 
     private var code: String { territory.trimmedForStore.uppercased() }
@@ -239,7 +246,7 @@ private struct SubscriptionPlanScreen: View {
         return "\(target)\n\nSet \(price) in the local currency of \(code)? \(policy)"
     }
     private var availabilityMessage: String {
-        let removed = (original ?? []).subtracting(codes).sorted()
+        let removed = (original?.territories ?? []).subtracting(codes).sorted()
         let removal = removed.isEmpty ? "No removals." : "Remove \(removed.joined(separator: ", ")) from sale."
         return "\(target)\n\nReplace all storefronts with \(codes.joined(separator: ", "))? \(removal) New territories will be \(future ? "included" : "excluded")."
     }
@@ -266,8 +273,11 @@ private struct SubscriptionPlanScreen: View {
                     .autocorrectionDisabled()
                 Toggle("Automatically include new territories", isOn: $future)
                 ChangeButton(activity: activity, title: "Replace availability", message: availabilityMessage) {
+                    guard let original, try await currentAvailability() == original else {
+                        throw StaleAvailability()
+                    }
                     try await product.setAvailability(territories: codes, availableInNewTerritories: future, plan: plan)
-                    original = Set(codes)
+                    self.original = Availability(territories: Set(codes), future: future)
                 }
                 .disabled(original == nil || codes.isEmpty || codes.count != Set(codes).count ||
                           !codes.allSatisfy { TerritoryCode(rawValue: $0) != nil })
@@ -282,6 +292,13 @@ private struct SubscriptionPlanScreen: View {
 
     private func load() async throws {
         original = nil
+        let state = try await currentAvailability()
+        storefronts = state.territories.sorted().joined(separator: ", ")
+        future = state.future
+        original = state
+    }
+
+    private func currentAvailability() async throws -> Availability {
         let page = try await api.subscriptionsPlanAvailabilitiesGetToManyRelated(id: product.id)
         let plans = try await api.subscriptionPages(page, as: SubscriptionPlanAvailabilityAttributes.self)
         let matching = plans.filter { $0.attributes?.planType == plan.rawValue }
@@ -294,9 +311,7 @@ private struct SubscriptionPlanScreen: View {
             let items = try await api.subscriptionPages(page, as: TerritoryAttributes.self)
             current = Set(items.map(\.id))
         }
-        storefronts = current.sorted().joined(separator: ", ")
-        future = matching.first?.attributes?.availableInNewTerritories ?? false
-        original = current
+        return Availability(territories: current, future: matching.first?.attributes?.availableInNewTerritories ?? false)
     }
 }
 
@@ -327,6 +342,8 @@ private extension InAppPurchases {
             try await work()
             saved = write
         } catch is CancellationError {
+        } catch is StaleAvailability {
+            problem = "Availability changed in App Store Connect. Refresh and review the latest storefronts before saving."
         } catch {
             if !Task.isCancelled {
                 problem = StoreIssue.message(error) + (write ? " Check the latest state before trying again." : "")
@@ -362,6 +379,7 @@ private struct SubscriptionForm<Content: View>: View {
 }
 
 private struct ChangeButton: View {
+    @Environment(CatalogActivity.self) private var catalog
     let activity: SubscriptionActivity
     let title: String
     let message: String
@@ -371,7 +389,15 @@ private struct ChangeButton: View {
     var body: some View {
         Button(title) { confirming = true }
             .confirmationDialog(title, isPresented: $confirming, titleVisibility: .visible) {
-                Button(title) { Task { await activity.run(write: true, action) } }
+                Button(title) {
+                    guard !catalog.savingSubscription else { return }
+                    let window = catalog
+                    window.savingSubscription = true
+                    Task {
+                        defer { window.savingSubscription = false }
+                        await activity.run(write: true, action)
+                    }
+                }
                 Button("Cancel", role: .cancel) {}
             } message: { Text(message) }
     }

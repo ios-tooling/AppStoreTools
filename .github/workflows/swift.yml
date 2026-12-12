@@ -4,14 +4,19 @@ permissions:
   contents: read
 jobs:
   apple:
+    name: Test package on ${{ matrix.platform }}
     runs-on: macos-15
+    strategy:
+      fail-fast: false
+      matrix:
+        platform: [macos, ios]
     steps:
       - uses: actions/checkout@v4
       - uses: maxim-lobanov/setup-xcode@v1
         with:
           xcode-version: latest-stable
-      - name: Test on macOS and iOS Simulator
-        run: Scripts/test-apple.sh
+      - name: Run offline tests
+        run: Scripts/test-apple.sh "${{ matrix.platform }}"
 
   example:
     name: StoreDesk on ${{ matrix.platform }}
