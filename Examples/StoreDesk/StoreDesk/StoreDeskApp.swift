@@ -274,6 +274,7 @@ private struct ConnectView: View {
     @State private var issuer = ""
     @State private var keyPEM = ""
     @State private var choosingKey = false
+    @State private var keyDropTargeted = false
     @State private var problem: String?
     @State private var busy = false
 
@@ -329,6 +330,15 @@ private struct ConnectView: View {
                             if credential == .team { TextField("Issuer ID", text: $issuer) }
                             Button(keyPEM.isEmpty ? "Choose .p8 file…" : "Replace .p8 file…",
                                    systemImage: keyPEM.isEmpty ? "key" : "checkmark.circle") { choosingKey = true }
+                                .overlay {
+                                    if keyDropTargeted {
+                                        Capsule().stroke(.teal, lineWidth: 2).allowsHitTesting(false)
+                                    }
+                                }
+                                .dropDestination(for: URL.self) { files, _ in
+                                    guard !busy else { return false }
+                                    return importKey(files.count == 1 ? files.first : nil)
+                                } isTargeted: { keyDropTargeted = $0 }
                         }
                         if let problem {
                             Label(problem, systemImage: "exclamationmark.triangle").foregroundStyle(.orange)
@@ -360,19 +370,24 @@ private struct ConnectView: View {
         }
         .interactiveDismissDisabled(busy)
         .fileImporter(isPresented: $choosingKey, allowedContentTypes: [.data]) { result in
-            do {
-                let file = try result.get()
-                let scoped = file.startAccessingSecurityScopedResource()
-                defer { if scoped { file.stopAccessingSecurityScopedResource() } }
-                guard file.pathExtension.lowercased() == "p8",
-                      let size = try file.resourceValues(forKeys: [.fileSizeKey]).fileSize, size <= 16384
-                else { throw AppStoreError.invalidInput }
-                keyPEM = try String(contentsOf: file, encoding: .utf8)
-                problem = nil
-            } catch {
-                keyPEM = ""
-                problem = "Choose a readable .p8 key from App Store Connect."
-            }
+            _ = importKey(try? result.get())
+        }
+    }
+
+    private func importKey(_ file: URL?) -> Bool {
+        do {
+            guard let file, file.isFileURL, file.pathExtension.lowercased() == "p8" else { throw AppStoreError.invalidInput }
+            let scoped = file.startAccessingSecurityScopedResource()
+            defer { if scoped { file.stopAccessingSecurityScopedResource() } }
+            let values = try file.resourceValues(forKeys: [.isRegularFileKey, .fileSizeKey])
+            guard values.isRegularFile == true, let size = values.fileSize, size <= 16384 else { throw AppStoreError.invalidInput }
+            keyPEM = try String(contentsOf: file, encoding: .utf8)
+            problem = nil
+            return true
+        } catch {
+            keyPEM = ""
+            problem = "Choose a readable .p8 key from App Store Connect."
+            return false
         }
     }
 
