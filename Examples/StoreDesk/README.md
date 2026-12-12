@@ -14,7 +14,9 @@ StoreDesk is a SwiftUI client for managing a real App Store Connect catalog. It 
 | Team API key | macOS | Key ID, issuer ID and a user-selected .p8 file. |
 | Individual API key | macOS | Key ID and a user-selected .p8 file. |
 
-The app keeps accounts in memory per window. Use the account menu to connect another account, switch accounts or disconnect. Only use a private key on a trusted Mac. Keep keys out of source code and app bundles.
+Use the account menu to connect another account, switch accounts or disconnect. Accounts are separate in each window. Pasted JWTs and private keys stay in memory. Only use a private key on a trusted Mac. Keep keys out of source code and app bundles.
+
+On macOS, a successful .p8 connection saves its generated JWT and account label in the local Keychain, replacing the previous saved connection. New windows and app launches try to reopen that account. The saved JWT expires 10 minutes after signing. A restored account can't renew it, so reconnect with the key when it expires. StoreDesk discards expired or rejected tokens on restore. Disconnecting the saved account removes it from Keychain.
 
 ## Explore the catalog
 
