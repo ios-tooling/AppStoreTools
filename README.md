@@ -1,10 +1,26 @@
 # AppStoreTools
 
+Manage App Store Connect from Swift on iOS 15+ and macOS 14+. Requires Swift 6.2.
+
+## Installation
+
+In Xcode, add `https://github.com/ios-tooling/AppStoreTools.git` as a package dependency. In a SwiftPM manifest, add the package and link its library product to your target.
+
+```swift
+.package(url: "https://github.com/ios-tooling/AppStoreTools.git", from: "1.0.0")
+// In your target dependencies
+.product(name: "AppStoreTools", package: "AppStoreTools")
+```
+
+[Release notes](CHANGELOG.md) · [DocC guides](Sources/AppStoreTools/AppStoreTools.docc/AppStoreTools.md) · [Coverage audit](API/README.md) · [Versioning and specification checks](RELEASING.md)
+
+Build the public API reference with **Product → Build Documentation** in Xcode or `Scripts/documentation.sh` from the package root. Open `.build/AppStoreTools.doccarchive` in Xcode.
+
 [StoreDesk](Examples/StoreDesk/README.md) is a SwiftUI example for macOS 14+ and iOS 17+. Open `Examples/StoreDesk/StoreDesk.xcodeproj` in Xcode 26 or later to browse apps, manage purchases and subscriptions, and prepare products for review. Confirmed changes affect your App Store Connect account.
 
 ## Connect
 
-Use Swift 6.2, iOS 15+ or macOS 14+. Add the local package to Xcode and link the **AppStoreTools** library. All HTTP requests, including CSV downloads and signed uploads, go through [Convey](https://github.com/ios-tooling/Convey). Use one client per credential.
+All HTTP requests, including CSV downloads and signed uploads, go through [Convey](https://github.com/ios-tooling/Convey). Use one client per credential.
 
 For a trusted tool, load the contents of your .p8 file at runtime. Keep private keys out of source control and distributed apps. A team key uses the issuer ID. Pass `.individual` for a user key. The provider signs ES256 tokens with CryptoKit, caches them in an actor and refreshes before expiry. The default lifetime is ten minutes. To restrict access, pass a nonempty array of GET scopes such as `scope: ["GET /v1/apps"]`. See [Apple’s scope rules](https://developer.apple.com/documentation/appstoreconnectapi/generating-tokens-for-api-requests).
 

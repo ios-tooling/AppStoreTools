@@ -1,0 +1,12 @@
+{
+  "counts": {
+    "Management": 362,
+    "Purchases": 296,
+    "Unmapped": 684
+  },
+  "operations": 1342,
+  "schemas": 1517,
+  "sha256": "ba2ab338aa3ecb68948aefa5514d56d22df933422b9d8b5b25f17569e0d3e259",
+  "source": "https://developer.apple.com/sample-code/app-store-connect/app-store-connect-openapi-specification.zip",
+  "version": "4.6.1"
+}
