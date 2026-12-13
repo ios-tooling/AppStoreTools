@@ -1,0 +1,48 @@
+name: Attach release documentation
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Existing stable release tag
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  archive:
+    if: github.event_name == 'release' || github.ref == 'refs/heads/main'
+    runs-on: macos-15
+    timeout-minutes: 25
+    permissions:
+      contents: write
+    env:
+      VERSION: ${{ github.event.release.tag_name || inputs.version }}
+    steps:
+      - name: Check stable release tag
+        run: |
+          [[ "$VERSION" =~ ^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]]
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          ref: refs/tags/${{ env.VERSION }}
+          persist-credentials: false
+      - name: Build documentation from the released source
+        run: |
+          for xcode in /Applications/Xcode_26*.app; do
+            if [[ -d "$xcode" && "$xcode" != *beta* ]]; then
+              export DEVELOPER_DIR="$xcode/Contents/Developer"
+            fi
+          done
+          Scripts/documentation.sh
+          cd .build
+          zip -qr "$RUNNER_TEMP/AppStoreTools-$VERSION.doccarchive.zip" AppStoreTools.doccarchive
+          unzip -tq "$RUNNER_TEMP/AppStoreTools-$VERSION.doccarchive.zip"
+      - name: Attach archive to the existing release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release upload "$VERSION" "$RUNNER_TEMP/AppStoreTools-$VERSION.doccarchive.zip"
+          shasum -a 256 "$RUNNER_TEMP/AppStoreTools-$VERSION.doccarchive.zip" >> "$GITHUB_STEP_SUMMARY"
