@@ -77,6 +77,13 @@ private struct Account: Identifiable {
         self.client = client
         apps = try await client.apps().sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
     }
+
+    #if os(macOS)
+        init(session: SavedSession) async throws {
+            let provider = try session.makeProvider()
+            try await self.init(id: session.id, name: session.name, client: AppStoreClient(tokenProvider: provider))
+        }
+    #endif
 }
 
 // A subscription change runs inline, so lock the window's selection until the write finishes.
@@ -212,9 +219,11 @@ private struct WorkspaceView: View {
                 return
             }
             do {
-                let client = AppStoreClient(tokenProvider: { session.token })
-                let account = try await Account(id: session.id, name: session.name, client: client)
+                let account = try await Account(session: session)
                 add(account, nil)
+            } catch is AppStoreTokenProvider.ConfigurationError {
+                problem = "The saved key is invalid. Connect again with a valid .p8 file."
+                await forget(session.id)
             } catch {
                 problem = StoreIssue.message(error)
                 if case AppStoreError.http(401, _, _) = error { await forget(session.id) }
@@ -225,7 +234,7 @@ private struct WorkspaceView: View {
             do {
                 try await SessionKeychain.shared.remove(id: id)
             } catch {
-                problem = "Couldn’t remove the saved connection from Keychain. It may reopen until the token expires."
+                problem = "Couldn’t remove the saved key from Keychain. StoreDesk may reconnect automatically."
             }
         }
     #endif
@@ -260,6 +269,9 @@ private struct WorkspaceView: View {
             problem = nil
         } catch {
             problem = StoreIssue.message(error)
+            #if os(macOS)
+                if case AppStoreError.http(401, _, _) = error { await forget(account.id) }
+            #endif
         }
     }
 }
@@ -418,7 +430,7 @@ private struct ConnectView: View {
                     .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 18))
                     .disabled(busy)
                     Label(credential == .token ? "Pasted tokens stay in memory for this session."
-                          : "StoreDesk saves the generated JWT and account label in Keychain. Your private key stays in memory.",
+                          : "StoreDesk saves your .p8 private key and account details in this Mac’s Keychain to reconnect automatically.",
                           systemImage: "lock")
                         .font(.caption).foregroundStyle(.secondary)
                 }
@@ -456,32 +468,28 @@ private struct ConnectView: View {
         busy = true
         defer { busy = false }
         do {
-            let client: AppStoreClient
-            var signer: AppStoreTokenProvider?
-            if credential == .token {
-                let jwt = token.trimmed
-                client = AppStoreClient(tokenProvider: { jwt })
-            } else {
-                let kind: AppStoreTokenProvider.Kind = credential == .team ? .team(issuerID: issuer.trimmed) : .individual
-                let provider = try AppStoreTokenProvider(keyID: keyID.trimmed, kind: kind, privateKeyPEM: keyPEM)
-                signer = provider
-                client = AppStoreClient(tokenProvider: provider)
-            }
-            let account = try await Account(name: name.trimmed, client: client)
-            token = ""
-            keyPEM = ""
-            var warning: String?
             #if os(macOS)
-                if let signer {
+                if credential != .token {
+                    let session = SavedSession(id: UUID(), name: name.trimmed, keyID: keyID.trimmed,
+                                               issuerID: credential == .team ? issuer.trimmed : nil, privateKeyPEM: keyPEM)
+                    let account = try await Account(session: session)
+                    token = ""
+                    keyPEM = ""
+                    var warning: String?
                     do {
-                        let session = SavedSession(id: account.id, name: account.name, token: try await signer.token())
                         try await SessionKeychain.shared.save(session)
                     } catch {
-                        warning = "Connected, but couldn’t save this session in Keychain."
+                        warning = "Connected, but couldn’t save this private key in Keychain."
                     }
+                    onConnect(account, warning)
+                    return
                 }
             #endif
-            onConnect(account, warning)
+            let jwt = token.trimmed
+            let account = try await Account(name: name.trimmed, client: AppStoreClient(tokenProvider: { jwt }))
+            token = ""
+            keyPEM = ""
+            onConnect(account, nil)
         } catch {
             problem = StoreIssue.message(error)
         }

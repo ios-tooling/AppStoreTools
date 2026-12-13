@@ -14,9 +14,13 @@ StoreDesk is a SwiftUI client for managing a real App Store Connect catalog. It 
 | Team API key | macOS | Key ID, issuer ID and a user-selected .p8 file. |
 | Individual API key | macOS | Key ID and a user-selected .p8 file. |
 
-Use the account menu to connect another account, switch accounts or disconnect. Accounts are separate in each window. Pasted JWTs and private keys stay in memory. Only use a private key on a trusted Mac. Keep keys out of source code and app bundles.
+Use the account menu to connect another account, switch accounts or disconnect. Accounts are separate in each window. Pasted JWTs stay in memory and leave any saved connection unchanged. Only use a private key on a trusted Mac. Keep keys out of source code and app bundles.
 
-On macOS, a successful .p8 connection saves its generated JWT and account label in the local Keychain, replacing the previous saved connection. New windows and app launches try to reopen that account. The saved JWT expires 10 minutes after signing. A restored account can't renew it, so reconnect with the key when it expires. StoreDesk discards expired or rejected tokens on restore. Disconnecting the saved account removes it from Keychain.
+On macOS, after StoreDesk successfully lists your apps, it saves the .p8 private key, key ID, team issuer ID (if applicable) and account label in this Mac’s Keychain. Each successful key connection replaces the previous saved connection. New windows and app launches try to reopen that account. StoreDesk signs fresh JWTs as needed, even after the original token expires.
+
+**Upgrading from a version that saved only a JWT?** Connect once with your .p8 file to enable automatic sign-in. StoreDesk discards old JWT-only entries on launch.
+
+Disconnecting the saved account removes its key from Keychain. StoreDesk also removes invalid or rejected credentials during restore, but keeps the saved connection if a network error interrupts sign-in.
 
 ## Explore the catalog
 

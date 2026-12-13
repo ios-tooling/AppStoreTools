@@ -1,22 +1,18 @@
 #if os(macOS)
+    import AppStoreTools
     import Foundation
     import Security
 
     struct SavedSession: Codable, Sendable {
         let id: UUID
         let name: String
-        let token: String
+        let keyID: String
+        let issuerID: String?
+        let privateKeyPEM: String
 
-        // Skip expired tokens locally. App Store Connect still authenticates every restore.
-        fileprivate var isCurrent: Bool {
-            struct Claims: Decodable { let exp: Int }
-            let parts = token.split(separator: ".", omittingEmptySubsequences: false)
-            guard parts.count == 3, parts.allSatisfy({ !$0.isEmpty }) else { return false }
-            var payload = parts[1].replacingOccurrences(of: "-", with: "+").replacingOccurrences(of: "_", with: "/")
-            while !payload.utf8.count.isMultiple(of: 4) { payload += "=" }
-            guard let data = Data(base64Encoded: payload),
-                  let claims = try? JSONDecoder().decode(Claims.self, from: data) else { return false }
-            return claims.exp > Int(Date().timeIntervalSince1970)
+        func makeProvider() throws -> AppStoreTokenProvider {
+            let kind: AppStoreTokenProvider.Kind = issuerID.map { .team(issuerID: $0) } ?? .individual
+            return try AppStoreTokenProvider(keyID: keyID, kind: kind, privateKeyPEM: privateKeyPEM)
         }
     }
 
@@ -54,9 +50,9 @@
             let status = SecItemCopyMatching(request as CFDictionary, &result)
             if status == errSecItemNotFound { return nil }
             try check(status)
+            // Older entries contain only a JWT and can't sign a fresh token.
             guard let data = result as? Data,
-                  let session = try? JSONDecoder().decode(SavedSession.self, from: data),
-                  session.isCurrent else {
+                  let session = try? JSONDecoder().decode(SavedSession.self, from: data) else {
                 try delete()
                 return nil
             }
