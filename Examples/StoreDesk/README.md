@@ -22,10 +22,10 @@ The sidebar reports the last app-list connection result. Refresh after a network
 
 ## Publishing and reporting
 
-- **App information** edits localized names. **Versions and releases** creates versions, attaches a build by its resource ID, changes release notes and requests release of an approved version awaiting developer release.
-- **TestFlight groups** creates groups and manages testers. Adding a tester to a group may send a real invitation. **Customer reviews** shows ratings, review text and responses, with controls to publish or delete a response.
+- **App information** adds languages and edits localized names and subtitles. **Versions and releases** creates versions, attaches a build by its resource ID, changes descriptions and release notes and requests release of an approved version awaiting developer release.
+- **TestFlight groups** creates groups, assigns builds and manages testers. Adding a tester to a group may send a real invitation. **Customer reviews** shows ratings, review text and responses, with controls to publish or delete a response.
 - **Analytics requests** creates a snapshot or opens an existing request. Browse reports, instances and segments to download files. Processing is asynchronous. **Sales and finance** downloads compressed vendor-wide reports. These files may contain sensitive information about multiple apps.
-- **Bulk purchases** exports JSON or CSV. Edit the file, import it, compare it with Apple and review each proposed change. See [file format and recovery](../../Bulk.md).
+- **Bulk purchases** edits pricing, availability and localizations across selected products. Work directly in StoreDesk or import JSON or CSV. Save a working copy, compare with Apple and review each proposed change. See [file format and recovery](../../Bulk.md).
 
 ## Explore the catalog
 

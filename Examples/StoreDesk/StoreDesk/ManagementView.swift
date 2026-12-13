@@ -61,6 +61,7 @@ struct ManagementView: View {
     let area: StoreArea
     let id: String
     let context: String
+    @Environment(CatalogActivity.self) private var activity
     @State private var items = [Entry]()
     @State private var responses = [String: String]()
     @State private var page: IAPDocument?
@@ -87,10 +88,10 @@ struct ManagementView: View {
             }
             if page != nil { Button("Load more") { Task { await load(more: true) } } }
         }
-        .disabled(busy)
+        .disabled(busy || activity.savingChanges)
         .navigationTitle(area.rawValue)
         .toolbar {
-            Button("Refresh", systemImage: "arrow.clockwise") { Task { await load() } }.disabled(busy)
+            Button("Refresh", systemImage: "arrow.clockwise") { Task { await load() } }.disabled(busy || activity.savingChanges)
         }
         .task { await load() }
         .fileExporter(isPresented: $exporting, document: file, contentType: .data, defaultFilename: filename) { result in
@@ -132,6 +133,20 @@ struct ManagementView: View {
 
     @ViewBuilder private var creation: some View {
         switch area {
+        case .names:
+            StoreAction("Add language", fields: ["Locale, e.g. fr-FR", "Localized name"], context: context) { values in
+                _ = try await api.appInfoLocalizationsCreateInstance(body: .init(data: .init(
+                    attributes: .init(locale: values[0], name: values[1]),
+                    relationships: .init(appInfo: .init(data: .init(id: id))))))
+                await load()
+            }
+        case .notes:
+            StoreAction("Add version language", fields: ["Locale, e.g. fr-FR", "Description"], context: context) { values in
+                _ = try await api.appStoreVersionLocalizationsCreateInstance(body: .init(data: .init(
+                    attributes: .init(description: .value(values[1]), locale: values[0]),
+                    relationships: .init(appStoreVersion: .init(data: .init(id: id))))))
+                await load()
+            }
         case .versions:
             StoreAction("Create version", fields: ["Version", "Platform (IOS or MAC_OS)"], context: context) { values in
                 guard let platform = Platform(rawValue: values[1].uppercased()) else { throw AppStoreError.invalidInput }
@@ -173,6 +188,11 @@ struct ManagementView: View {
                     .init(id: item.id, attributes: .init(name: .value(values[0])))))
                 await load()
             }
+            StoreAction("Update subtitle", fields: ["Localized subtitle"], context: target) { values in
+                _ = try await api.appInfoLocalizationsUpdateInstance(id: item.id, body: .init(data:
+                    .init(id: item.id, attributes: .init(subtitle: .value(values[0])))))
+                await load()
+            }
         case .versions:
             link(.notes, item)
             StoreAction("Assign build", fields: ["Build resource ID"], context: target) { values in
@@ -190,12 +210,21 @@ struct ManagementView: View {
         case .notes:
             Text(item.field("description"))
             Text(item.field("whatsNew")).foregroundStyle(.secondary)
+            StoreAction("Update description", fields: ["Localized description"], context: target) { values in
+                _ = try await api.appStoreVersionLocalizationsUpdateInstance(id: item.id, body: .init(data:
+                    .init(id: item.id, attributes: .init(description: .value(values[0])))))
+                await load()
+            }
             StoreAction("Update release notes", fields: ["What’s new"], context: target) { values in
                 _ = try await api.appStoreVersionLocalizationsUpdateInstance(id: item.id, body: .init(data:
                     .init(id: item.id, attributes: .init(whatsNew: .value(values[0])))))
                 await load()
             }
-        case .groups: link(.testers, item)
+        case .groups:
+            link(.testers, item)
+            StoreAction("Add build to group", fields: ["Build resource ID"], context: target) { values in
+                try await api.betaGroupsBuildsCreateToManyRelationship(id: item.id, body: .init(data: [.init(id: values[0])]))
+            }
         case .testers:
             StoreAction("Remove from group", context: target) { _ in
                 try await api.betaGroupsBetaTestersDeleteToManyRelationship(id: id, body: .init(data: [.init(id: item.id)]))

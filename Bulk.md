@@ -2,6 +2,13 @@
 
 Use **Bulk purchases** in StoreDesk to export the selected app, edit a file, import it and compare. Comparison performs reads only. Review additions and removals before confirming. The batch handles consumables, non-consumables and non-renewing subscriptions. Auto-renewable subscriptions have their own group and plan APIs.
 
+## Edit directly in StoreDesk
+
+1. Choose **Load current catalog for editing** or import a file.
+2. Open **Edit selected products**, select the affected IDs and fill in the pricing, availability or language sections. **Stage edits** changes only the working copy. Repeat for other groups of products.
+3. Choose **Save working copy** to keep a resumable file before leaving the screen. Loading another catalog or file replaces the working copy.
+4. Compare with Apple, check every proposed change and confirm only when ready. **Stop** cancels the remaining work. A request already sent may still finish.
+
 ## File format
 
 JSON files contain an array. Each product ID appears once. The example below sets one price, replaces availability with two storefronts and adds or updates English text.

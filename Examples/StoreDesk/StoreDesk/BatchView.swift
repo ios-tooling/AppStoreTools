@@ -44,6 +44,7 @@ struct BatchView: View {
     @State private var input = [PurchaseRecord]()
     @State private var preview: PurchaseBatch?
     @State private var choosing = false
+    @State private var editing = false
     @State private var confirming = false
     @State private var exporting = false
     @State private var file: StoreFile?
@@ -57,9 +58,17 @@ struct BatchView: View {
                     Text("JSON").tag(PurchaseFile.json)
                     Text("CSV").tag(PurchaseFile.csv)
                 }
-                Button("Export current catalog") { export() }
+                Button("Export current catalog") { fetchCatalog(export: true) }
+                Button("Load current catalog for editing") { fetchCatalog(export: false) }
                 Button("Import JSON or CSV") { choosing = true }
                 if !input.isEmpty {
+                    Button("Edit selected products…") { editing = true }
+                    Button("Save working copy") {
+                        status.run {
+                            file = StoreFile(try format.encode(input))
+                            exporting = true
+                        }
+                    }
                     Button("Compare \(input.count) products with Apple") { compare() }
                 }
             } footer: {
@@ -101,6 +110,14 @@ struct BatchView: View {
         }
         .navigationTitle("Bulk purchases")
         .onDisappear { status.job?.cancel() }
+        .sheet(isPresented: $editing) {
+            BulkEditor(rows: input) { updated in
+                input = updated
+                preview = nil
+                status.message = "Local changes staged. Compare before applying."
+                editing = false
+            }
+        }
         .fileImporter(isPresented: $choosing, allowedContentTypes: [.json, .commaSeparatedText]) { result in
             guard case .success(let url) = result else { return }
             input = []
@@ -121,15 +138,21 @@ struct BatchView: View {
         }
     }
 
-    private func export() {
+    private func fetchCatalog(export: Bool) {
         let monitor = status
         status.run {
             let result = try await catalog.export(for: app) { await monitor.update($0) }
-            file = StoreFile(try format.encode(result.records))
+            if export {
+                file = StoreFile(try format.encode(result.records))
+                exporting = true
+            } else {
+                input = result.records
+                preview = nil
+                status.message = "Loaded \(input.count) products."
+            }
             if !result.complexSchedules.isEmpty {
                 status.message = "Complex pricing omitted for " + result.complexSchedules.joined(separator: ", ")
             }
-            exporting = true
         }
     }
 
@@ -154,5 +177,94 @@ struct BatchView: View {
             try await plan.apply { await monitor.update($0) }
             status.message = "Completed. Compare again to check the latest Apple records."
         }
+    }
+}
+
+private struct BulkEditor: View {
+    let rows: [PurchaseRecord]
+    let save: ([PurchaseRecord]) -> Void
+    @Environment(\.dismiss) private var dismiss
+    @State private var selected = Set<String>()
+    @State private var amount = ""
+    @State private var base = ""
+    @State private var territories = ""
+    @State private var future = false
+    @State private var locale = ""
+    @State private var title = ""
+    @State private var detail = ""
+    @State private var invalid = false
+
+    var body: some View {
+        NavigationStack {
+            Form {
+                Section("Products · \(selected.count) selected") {
+                    Button(selected.count == rows.count ? "Clear selection" : "Select all") {
+                        selected = selected.count == rows.count ? [] : Set(rows.map(\.productID))
+                    }
+                    ForEach(rows, id: \.productID) { row in
+                        Toggle(row.productID, isOn: Binding(get: { selected.contains(row.productID) }, set: { value in
+                            if value { selected.insert(row.productID) } else { selected.remove(row.productID) }
+                        }))
+                    }
+                }
+                Section("Base price") {
+                    TextField("Amount, e.g. 9.99", text: $amount)
+                    TextField("Base territory, e.g. USA", text: $base)
+                }
+                Section("Replace availability") {
+                    TextField("Complete list, e.g. USA, CAN", text: $territories, axis: .vertical)
+                    Toggle("Include future territories", isOn: $future).disabled(territories.isEmpty)
+                }
+                Section("Add or update a language") {
+                    TextField("Locale, e.g. en-US", text: $locale)
+                    TextField("Display name", text: $title)
+                    TextField("Description (optional)", text: $detail, axis: .vertical)
+                }
+                Text("Empty sections keep the working copy unchanged. Staging is local. Review the comparison before sending anything to Apple.")
+                if invalid { Text("Check the amount and territory, complete storefront codes, or locale and name.").foregroundStyle(.orange) }
+            }
+            .formStyle(.grouped)
+            .navigationTitle("Edit purchases")
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Stage edits") { stage() }
+                        .disabled(selected.isEmpty || [amount,base,territories,locale,title,detail].allSatisfy(\.isEmpty))
+                }
+            }
+        }
+        #if os(macOS)
+        .frame(minWidth: 500, minHeight: 540)
+        #endif
+    }
+
+    private func stage() {
+        var updated = rows
+        for i in updated.indices where selected.contains(updated[i].productID) {
+            if !amount.isEmpty || !base.isEmpty {
+                guard amount.range(of: #"^[0-9]+(\.[0-9]+)?$"#, options: .regularExpression) != nil,
+                      let price = Decimal(string: amount, locale: Locale(identifier: "en_US_POSIX")) else {
+                    invalid = true
+                    return
+                }
+                updated[i].price = price
+                updated[i].baseTerritory = base.uppercased()
+            }
+            if !territories.isEmpty {
+                updated[i].territories = territories.uppercased().split { $0 == "," || $0.isWhitespace }.map(String.init)
+                updated[i].availableInNewTerritories = future
+            }
+            if !locale.isEmpty || !title.isEmpty || !detail.isEmpty {
+                var languages = updated[i].localizations ?? []
+                let old = languages.first { $0.locale == locale }
+                languages.removeAll { $0.locale == locale }
+                languages.append(.init(locale: locale, name: title, description: detail.isEmpty ? old?.description : detail))
+                updated[i].localizations = languages
+            }
+        }
+        do {
+            _ = try PurchaseFile.json.encode(updated)
+            save(updated)
+        } catch { invalid = true }
     }
 }
