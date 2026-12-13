@@ -2,6 +2,111 @@
 import Foundation
 
 extension PurchaseModels {
+    public struct AppsBetaTesterUsagesV1MetricMetric: Decodable, Sendable {
+        public struct DataPointsItem: Decodable, Sendable {
+            public struct Values: Decodable, Sendable {
+                public let crashCount: Int?
+                public let sessionCount: Int?
+                public let feedbackCount: Int?
+            }
+            public let start: String?
+            public let end: String?
+            public let values: Values?
+        }
+        public struct Dimensions: Decodable, Sendable {
+            public struct BetaTesters: Decodable, Sendable {
+                public struct Links: Decodable, Sendable {
+                    public let groupBy: String?
+                    public let related: String?
+                }
+                public let links: Links?
+                public let data: String?
+            }
+            public let betaTesters: BetaTesters?
+        }
+        public let dataPoints: [DataPointsItem]?
+        public let dimensions: Dimensions?
+    }
+
+    public struct BetaBuildUsagesV1MetricMetric: Decodable, Sendable {
+        public struct DataPointsItem: Decodable, Sendable {
+            public struct Values: Decodable, Sendable {
+                public let crashCount: Int?
+                public let installCount: Int?
+                public let sessionCount: Int?
+                public let feedbackCount: Int?
+                public let inviteCount: Int?
+            }
+            public let start: String?
+            public let end: String?
+            public let values: Values?
+        }
+        public let dataPoints: [DataPointsItem]?
+    }
+
+    public struct BetaPublicLinkUsagesV1MetricMetric: Decodable, Sendable {
+        public struct DataPointsItem: Decodable, Sendable {
+            public struct Values: Decodable, Sendable {
+                public let viewCount: Int?
+                public let acceptedCount: Int?
+                public let didNotAcceptCount: Int?
+                public let didNotMeetCriteriaCount: Int?
+                public let notRelevantRatio: Decimal?
+                public let notClearRatio: Decimal?
+                public let notInterestingRatio: Decimal?
+            }
+            public let start: String?
+            public let end: String?
+            public let values: Values?
+        }
+        public let dataPoints: [DataPointsItem]?
+    }
+
+    public struct BetaTesterUsagesV1MetricMetric: Decodable, Sendable {
+        public struct DataPointsItem: Decodable, Sendable {
+            public struct Values: Decodable, Sendable {
+                public let crashCount: Int?
+                public let sessionCount: Int?
+                public let feedbackCount: Int?
+            }
+            public let start: String?
+            public let end: String?
+            public let values: Values?
+        }
+        public struct Dimensions: Decodable, Sendable {
+            public struct Apps: Decodable, Sendable {
+                public struct Links: Decodable, Sendable {
+                    public let groupBy: String?
+                    public let related: String?
+                }
+                public let links: Links?
+                public let data: String?
+            }
+            public let apps: Apps?
+        }
+        public let dataPoints: [DataPointsItem]?
+        public let dimensions: Dimensions?
+    }
+
+    public typealias AccessibilityDeclaration = Resource<AccessibilityDeclarationSchema>
+    public enum AccessibilityDeclarationSchema: Schema {
+        public static let resourceType = "accessibilityDeclarations"
+        public struct Attributes: Decodable, Sendable {
+            public let deviceFamily: String?
+            public let state: String?
+            public let supportsAudioDescriptions: Bool?
+            public let supportsCaptions: Bool?
+            public let supportsDarkInterface: Bool?
+            public let supportsDifferentiateWithoutColorAlone: Bool?
+            public let supportsLargerText: Bool?
+            public let supportsReducedMotion: Bool?
+            public let supportsSufficientContrast: Bool?
+            public let supportsVoiceControl: Bool?
+            public let supportsVoiceover: Bool?
+        }
+        public typealias Relationships = Empty
+    }
+
     public typealias Actor = Resource<ActorSchema>
     public enum ActorSchema: Schema {
         public static let resourceType = "actors"
@@ -11,6 +116,131 @@ extension PurchaseModels {
             public let userLastName: String?
             public let userEmail: String?
             public let apiKeyId: String?
+        }
+        public typealias Relationships = Empty
+    }
+
+    public typealias AgeRatingDeclaration = Resource<AgeRatingDeclarationSchema>
+    public enum AgeRatingDeclarationSchema: Schema {
+        public static let resourceType = "ageRatingDeclarations"
+        public struct Attributes: Decodable, Sendable {
+            public let advertising: Bool?
+            public let alcoholTobaccoOrDrugUseOrReferences: String?
+            public let contests: String?
+            public let datingAndRelationships: Bool?
+            public let gambling: Bool?
+            public let gamblingSimulated: String?
+            public let gunsOrOtherWeapons: String?
+            public let healthOrWellnessTopics: Bool?
+            public let kidsAgeBand: String?
+            public let lootBox: Bool?
+            public let medicalOrTreatmentInformation: String?
+            public let messagingAndChat: Bool?
+            public let parentalControls: Bool?
+            public let profanityOrCrudeHumor: String?
+            public let ageAssurance: Bool?
+            public let sexualContentGraphicAndNudity: String?
+            public let sexualContentOrNudity: String?
+            public let sharedLocation: Bool?
+            public let socialMedia: Bool?
+            public let socialMediaAgeRestricted: Bool?
+            public let horrorOrFearThemes: String?
+            public let matureOrSuggestiveThemes: String?
+            public let unrestrictedWebAccess: Bool?
+            public let userGeneratedContent: Bool?
+            public let violenceCartoonOrFantasy: String?
+            public let violenceRealisticProlongedGraphicOrSadistic: String?
+            public let violenceRealistic: String?
+            public let ageRatingOverride: String?
+            public let ageRatingOverrideV2: String?
+            public let koreaAgeRatingOverride: String?
+            public let gracRatingClassificationNumber: String?
+            public let developerAgeRatingInfoUrl: String?
+        }
+        public typealias Relationships = Empty
+    }
+
+    public typealias AlternativeDistributionPackage = Resource<AlternativeDistributionPackageSchema>
+    public enum AlternativeDistributionPackageSchema: Schema {
+        public static let resourceType = "alternativeDistributionPackages"
+        public struct Attributes: Decodable, Sendable {
+            public let sourceFileChecksum: Checksums?
+        }
+        public struct Relationships: Decodable, Sendable {
+            public let versions: Relationship<[Identifier]>?
+        }
+    }
+
+    public typealias AlternativeDistributionPackageVersion = Resource<AlternativeDistributionPackageVersionSchema>
+    public enum AlternativeDistributionPackageVersionSchema: Schema {
+        public static let resourceType = "alternativeDistributionPackageVersions"
+        public struct Attributes: Decodable, Sendable {
+            public let url: String?
+            public let urlExpirationDate: String?
+            public let version: String?
+            public let fileChecksum: String?
+            public let state: String?
+        }
+        public struct Relationships: Decodable, Sendable {
+            public let variants: Relationship<[Identifier]>?
+            public let deltas: Relationship<[Identifier]>?
+            public let alternativeDistributionPackage: Relationship<Identifier>?
+        }
+    }
+
+    public typealias AnalyticsReport = Resource<AnalyticsReportSchema>
+    public enum AnalyticsReportSchema: Schema {
+        public static let resourceType = "analyticsReports"
+        public struct Attributes: Decodable, Sendable {
+            public let name: String?
+            public let category: String?
+        }
+        public struct Relationships: Decodable, Sendable {
+            public let instances: RelatedLinks?
+        }
+    }
+
+    public typealias AnalyticsReportInstance = Resource<AnalyticsReportInstanceSchema>
+    public enum AnalyticsReportInstanceSchema: Schema {
+        public static let resourceType = "analyticsReportInstances"
+        public struct Attributes: Decodable, Sendable {
+            public let granularity: String?
+            public let processingDate: String?
+        }
+        public struct Relationships: Decodable, Sendable {
+            public let segments: RelatedLinks?
+        }
+    }
+
+    public typealias AnalyticsReportRequest = Resource<AnalyticsReportRequestSchema>
+    public enum AnalyticsReportRequestSchema: Schema {
+        public static let resourceType = "analyticsReportRequests"
+        public struct Attributes: Decodable, Sendable {
+            public let accessType: String?
+            public let stoppedDueToInactivity: Bool?
+        }
+        public struct Relationships: Decodable, Sendable {
+            public let reports: Relationship<[Identifier]>?
+        }
+    }
+
+    public typealias AnalyticsReportSegment = Resource<AnalyticsReportSegmentSchema>
+    public enum AnalyticsReportSegmentSchema: Schema {
+        public static let resourceType = "analyticsReportSegments"
+        public struct Attributes: Decodable, Sendable {
+            public let checksum: String?
+            public let sizeInBytes: Int?
+            public let url: String?
+        }
+        public typealias Relationships = Empty
+    }
+
+    public typealias AndroidToIosAppMappingDetail = Resource<AndroidToIosAppMappingDetailSchema>
+    public enum AndroidToIosAppMappingDetailSchema: Schema {
+        public static let resourceType = "androidToIosAppMappingDetails"
+        public struct Attributes: Decodable, Sendable {
+            public let packageName: String?
+            public let appSigningKeyPublicCertificateSha256Fingerprints: [String]?
         }
         public typealias Relationships = Empty
     }
@@ -260,6 +490,99 @@ extension PurchaseModels {
         }
     }
 
+    public typealias AppCategory = Resource<AppCategorySchema>
+    public enum AppCategorySchema: Schema {
+        public static let resourceType = "appCategories"
+        public struct Attributes: Decodable, Sendable {
+            public let platforms: [String]?
+        }
+        public struct Relationships: Decodable, Sendable {
+            public let subcategories: Relationship<[Identifier]>?
+            public let parent: Relationship<Identifier>?
+        }
+    }
+
+    public typealias AppClip = Resource<AppClipSchema>
+    public enum AppClipSchema: Schema {
+        public static let resourceType = "appClips"
+        public struct Attributes: Decodable, Sendable {
+            public let bundleId: String?
+        }
+        public struct Relationships: Decodable, Sendable {
+            public let app: Relationship<Identifier>?
+            public let appClipDefaultExperiences: Relationship<[Identifier]>?
+            public let appClipAdvancedExperiences: RelatedLinks?
+        }
+    }
+
+    public typealias AppClipAppStoreReviewDetail = Resource<AppClipAppStoreReviewDetailSchema>
+    public enum AppClipAppStoreReviewDetailSchema: Schema {
+        public static let resourceType = "appClipAppStoreReviewDetails"
+        public struct Attributes: Decodable, Sendable {
+            public let invocationUrls: [String]?
+        }
+        public struct Relationships: Decodable, Sendable {
+            public let appClipDefaultExperience: Relationship<Identifier>?
+        }
+    }
+
+    public typealias AppClipDefaultExperience = Resource<AppClipDefaultExperienceSchema>
+    public enum AppClipDefaultExperienceSchema: Schema {
+        public static let resourceType = "appClipDefaultExperiences"
+        public struct Attributes: Decodable, Sendable {
+            public let action: String?
+        }
+        public struct Relationships: Decodable, Sendable {
+            public let appClip: Relationship<Identifier>?
+            public let releaseWithAppStoreVersion: Relationship<Identifier>?
+            public let appClipDefaultExperienceLocalizations: Relationship<[Identifier]>?
+            public let appClipAppStoreReviewDetail: Relationship<Identifier>?
+        }
+    }
+
+    public typealias AppClipDefaultExperienceLocalization = Resource<AppClipDefaultExperienceLocalizationSchema>
+    public enum AppClipDefaultExperienceLocalizationSchema: Schema {
+        public static let resourceType = "appClipDefaultExperienceLocalizations"
+        public struct Attributes: Decodable, Sendable {
+            public let locale: String?
+            public let subtitle: String?
+        }
+        public struct Relationships: Decodable, Sendable {
+            public let appClipDefaultExperience: Relationship<Identifier>?
+            public let appClipHeaderImage: Relationship<Identifier>?
+        }
+    }
+
+    public typealias AppClipDomainStatus = Resource<AppClipDomainStatusSchema>
+    public enum AppClipDomainStatusSchema: Schema {
+        public static let resourceType = "appClipDomainStatuses"
+        public struct Attributes: Decodable, Sendable {
+            public struct DomainsItem: Decodable, Sendable {
+                public let domain: String?
+                public let isValid: Bool?
+                public let lastUpdatedDate: String?
+                public let errorCode: String?
+            }
+            public let domains: [DomainsItem]?
+            public let lastUpdatedDate: String?
+        }
+        public typealias Relationships = Empty
+    }
+
+    public typealias AppCustomProductPage = Resource<AppCustomProductPageSchema>
+    public enum AppCustomProductPageSchema: Schema {
+        public static let resourceType = "appCustomProductPages"
+        public struct Attributes: Decodable, Sendable {
+            public let name: String?
+            public let url: String?
+            public let visible: Bool?
+        }
+        public struct Relationships: Decodable, Sendable {
+            public let app: Relationship<Identifier>?
+            public let appCustomProductPageVersions: Relationship<[Identifier]>?
+        }
+    }
+
     public typealias AppCustomProductPageLocalization = Resource<AppCustomProductPageLocalizationSchema>
     public enum AppCustomProductPageLocalizationSchema: Schema {
         public static let resourceType = "appCustomProductPageLocalizations"
@@ -273,6 +596,78 @@ extension PurchaseModels {
             public let appPreviewSets: Relationship<[Identifier]>?
             public let searchKeywords: Relationship<[Identifier]>?
             public let placements: Relationship<[Identifier]>?
+        }
+    }
+
+    public typealias AppCustomProductPageVersion = Resource<AppCustomProductPageVersionSchema>
+    public enum AppCustomProductPageVersionSchema: Schema {
+        public static let resourceType = "appCustomProductPageVersions"
+        public struct Attributes: Decodable, Sendable {
+            public let version: String?
+            public let state: String?
+            public let deepLink: String?
+        }
+        public struct Relationships: Decodable, Sendable {
+            public let appCustomProductPage: Relationship<Identifier>?
+            public let appCustomProductPageLocalizations: Relationship<[Identifier]>?
+        }
+    }
+
+    public typealias AppEncryptionDeclaration = Resource<AppEncryptionDeclarationSchema>
+    public enum AppEncryptionDeclarationSchema: Schema {
+        public static let resourceType = "appEncryptionDeclarations"
+        public struct Attributes: Decodable, Sendable {
+            public let appDescription: String?
+            public let createdDate: String?
+            public let usesEncryption: Bool?
+            public let exempt: Bool?
+            public let containsProprietaryCryptography: Bool?
+            public let containsThirdPartyCryptography: Bool?
+            public let availableOnFrenchStore: Bool?
+            public let platform: String?
+            public let uploadedDate: String?
+            public let documentUrl: String?
+            public let documentName: String?
+            public let documentType: String?
+            public let appEncryptionDeclarationState: String?
+            public let codeValue: String?
+        }
+        public struct Relationships: Decodable, Sendable {
+            public let app: Relationship<Identifier>?
+            public let builds: Relationship<[Identifier]>?
+            public let appEncryptionDeclarationDocument: Relationship<Identifier>?
+        }
+    }
+
+    public typealias AppEvent = Resource<AppEventSchema>
+    public enum AppEventSchema: Schema {
+        public static let resourceType = "appEvents"
+        public struct Attributes: Decodable, Sendable {
+            public struct TerritorySchedulesItem: Decodable, Sendable {
+                public let territories: [String]?
+                public let publishStart: String?
+                public let eventStart: String?
+                public let eventEnd: String?
+            }
+            public struct ArchivedTerritorySchedulesItem: Decodable, Sendable {
+                public let territories: [String]?
+                public let publishStart: String?
+                public let eventStart: String?
+                public let eventEnd: String?
+            }
+            public let referenceName: String?
+            public let badge: String?
+            public let eventState: String?
+            public let deepLink: String?
+            public let purchaseRequirement: String?
+            public let primaryLocale: String?
+            public let priority: String?
+            public let purpose: String?
+            public let territorySchedules: [TerritorySchedulesItem]?
+            public let archivedTerritorySchedules: [ArchivedTerritorySchedulesItem]?
+        }
+        public struct Relationships: Decodable, Sendable {
+            public let localizations: Relationship<[Identifier]>?
         }
     }
 
@@ -293,6 +688,240 @@ extension PurchaseModels {
         }
     }
 
+    public typealias AppInfo = Resource<AppInfoSchema>
+    public enum AppInfoSchema: Schema {
+        public static let resourceType = "appInfos"
+        public struct Attributes: Decodable, Sendable {
+            public let appStoreState: String?
+            public let state: String?
+            public let appStoreAgeRating: String?
+            public let australiaAgeRating: String?
+            public let brazilAgeRating: String?
+            public let brazilAgeRatingV2: String?
+            public let franceAgeRating: String?
+            public let koreaAgeRating: String?
+        }
+        public struct Relationships: Decodable, Sendable {
+            public let app: Relationship<Identifier>?
+            public let ageRatingDeclaration: Relationship<Identifier>?
+            public let appInfoLocalizations: Relationship<[Identifier]>?
+            public let primaryCategory: Relationship<Identifier>?
+            public let primarySubcategoryOne: Relationship<Identifier>?
+            public let primarySubcategoryTwo: Relationship<Identifier>?
+            public let secondaryCategory: Relationship<Identifier>?
+            public let secondarySubcategoryOne: Relationship<Identifier>?
+            public let secondarySubcategoryTwo: Relationship<Identifier>?
+            public let territoryAgeRatings: RelatedLinks?
+        }
+    }
+
+    public typealias AppInfoLocalization = Resource<AppInfoLocalizationSchema>
+    public enum AppInfoLocalizationSchema: Schema {
+        public static let resourceType = "appInfoLocalizations"
+        public struct Attributes: Decodable, Sendable {
+            public let locale: String?
+            public let name: String?
+            public let subtitle: String?
+            public let privacyPolicyUrl: String?
+            public let privacyChoicesUrl: String?
+            public let privacyPolicyText: String?
+        }
+        public struct Relationships: Decodable, Sendable {
+            public let appInfo: Relationship<Identifier>?
+        }
+    }
+
+    public typealias AppKeyword = Resource<AppKeywordSchema>
+    public enum AppKeywordSchema: Schema {
+        public static let resourceType = "appKeywords"
+        public typealias Attributes = Empty
+        public typealias Relationships = Empty
+    }
+
+    public typealias AppPreview = Resource<AppPreviewSchema>
+    public enum AppPreviewSchema: Schema {
+        public static let resourceType = "appPreviews"
+        public struct Attributes: Decodable, Sendable {
+            public let fileSize: Int?
+            public let fileName: String?
+            public let sourceFileChecksum: String?
+            public let previewFrameTimeCode: String?
+            public let mimeType: String?
+            public let videoUrl: String?
+            public let previewFrameImage: PreviewFrameImage?
+            public let previewImage: ImageAsset?
+            public let uploadOperations: [UploadOperation]?
+            public let assetDeliveryState: AppMediaAssetState?
+            public let videoDeliveryState: AppMediaVideoState?
+        }
+        public struct Relationships: Decodable, Sendable {
+            public let appPreviewSet: Relationship<Identifier>?
+        }
+    }
+
+    public struct AppMediaAssetState: Decodable, Sendable {
+        public let errors: [AppMediaStateError]?
+        public let warnings: [AppMediaStateError]?
+        public let state: String?
+    }
+
+    public struct AppMediaStateError: Decodable, Sendable {
+        public let code: String?
+        public let description: String?
+    }
+
+    public struct AppMediaVideoState: Decodable, Sendable {
+        public let errors: [AppMediaStateError]?
+        public let warnings: [AppMediaStateError]?
+        public let state: String?
+    }
+
+    public typealias AppPreviewSet = Resource<AppPreviewSetSchema>
+    public enum AppPreviewSetSchema: Schema {
+        public static let resourceType = "appPreviewSets"
+        public struct Attributes: Decodable, Sendable {
+            public let previewType: String?
+        }
+        public struct Relationships: Decodable, Sendable {
+            public let appStoreVersionLocalization: Relationship<Identifier>?
+            public let appCustomProductPageLocalization: Relationship<Identifier>?
+            public let appStoreVersionExperimentTreatmentLocalization: Relationship<Identifier>?
+            public let appPreviews: Relationship<[Identifier]>?
+        }
+    }
+
+    public typealias AppScreenshot = Resource<AppScreenshotSchema>
+    public enum AppScreenshotSchema: Schema {
+        public static let resourceType = "appScreenshots"
+        public struct Attributes: Decodable, Sendable {
+            public let fileSize: Int?
+            public let fileName: String?
+            public let sourceFileChecksum: String?
+            public let imageAsset: ImageAsset?
+            public let assetToken: String?
+            public let assetType: String?
+            public let uploadOperations: [UploadOperation]?
+            public let assetDeliveryState: AppMediaAssetState?
+        }
+        public struct Relationships: Decodable, Sendable {
+            public let appScreenshotSet: Relationship<Identifier>?
+        }
+    }
+
+    public typealias AppScreenshotSet = Resource<AppScreenshotSetSchema>
+    public enum AppScreenshotSetSchema: Schema {
+        public static let resourceType = "appScreenshotSets"
+        public struct Attributes: Decodable, Sendable {
+            public let screenshotDisplayType: String?
+        }
+        public struct Relationships: Decodable, Sendable {
+            public let appStoreVersionLocalization: Relationship<Identifier>?
+            public let appCustomProductPageLocalization: Relationship<Identifier>?
+            public let appStoreVersionExperimentTreatmentLocalization: Relationship<Identifier>?
+            public let appScreenshots: Relationship<[Identifier]>?
+        }
+    }
+
+    public typealias AppStoreReviewAttachment = Resource<AppStoreReviewAttachmentSchema>
+    public enum AppStoreReviewAttachmentSchema: Schema {
+        public static let resourceType = "appStoreReviewAttachments"
+        public struct Attributes: Decodable, Sendable {
+            public let fileSize: Int?
+            public let fileName: String?
+            public let sourceFileChecksum: String?
+            public let uploadOperations: [UploadOperation]?
+            public let assetDeliveryState: AppMediaAssetState?
+        }
+        public struct Relationships: Decodable, Sendable {
+            public let appStoreReviewDetail: Relationship<Identifier>?
+        }
+    }
+
+    public typealias AppStoreReviewDetail = Resource<AppStoreReviewDetailSchema>
+    public enum AppStoreReviewDetailSchema: Schema {
+        public static let resourceType = "appStoreReviewDetails"
+        public struct Attributes: Decodable, Sendable {
+            public let contactFirstName: String?
+            public let contactLastName: String?
+            public let contactPhone: String?
+            public let contactEmail: String?
+            public let demoAccountName: String?
+            public let demoAccountPassword: String?
+            public let demoAccountRequired: Bool?
+            public let notes: String?
+        }
+        public struct Relationships: Decodable, Sendable {
+            public let appStoreVersion: Relationship<Identifier>?
+            public let appStoreReviewAttachments: Relationship<[Identifier]>?
+        }
+    }
+
+    public typealias AppStoreVersion = Resource<AppStoreVersionSchema>
+    public enum AppStoreVersionSchema: Schema {
+        public static let resourceType = "appStoreVersions"
+        public struct Attributes: Decodable, Sendable {
+            public let platform: String?
+            public let versionString: String?
+            public let appStoreState: String?
+            public let appVersionState: String?
+            public let copyright: String?
+            public let reviewType: String?
+            public let releaseType: String?
+            public let earliestReleaseDate: String?
+            public let usesIdfa: Bool?
+            public let downloadable: Bool?
+            public let createdDate: String?
+        }
+        public struct Relationships: Decodable, Sendable {
+            public let app: Relationship<Identifier>?
+            public let appStoreVersionLocalizations: Relationship<[Identifier]>?
+            public let build: Relationship<Identifier>?
+            public let appStoreVersionPhasedRelease: Relationship<Identifier>?
+            public let gameCenterAppVersion: Relationship<Identifier>?
+            public let routingAppCoverage: Relationship<Identifier>?
+            public let appStoreReviewDetail: Relationship<Identifier>?
+            public let appStoreVersionSubmission: Relationship<Identifier>?
+            public let appClipDefaultExperience: Relationship<Identifier>?
+            public let appStoreVersionExperiments: Relationship<[Identifier]>?
+            public let appStoreVersionExperimentsV2: Relationship<[Identifier]>?
+            public let customerReviews: RelatedLinks?
+            public let alternativeDistributionPackage: Relationship<Identifier>?
+        }
+    }
+
+    public typealias AppStoreVersionExperiment = Resource<AppStoreVersionExperimentSchema>
+    public enum AppStoreVersionExperimentSchema: Schema {
+        public static let resourceType = "appStoreVersionExperiments"
+        public struct Attributes: Decodable, Sendable {
+            public let name: String?
+            public let trafficProportion: Int?
+            public let state: String?
+            public let reviewRequired: Bool?
+            public let startDate: String?
+            public let endDate: String?
+        }
+        public struct Relationships: Decodable, Sendable {
+            public let appStoreVersion: Relationship<Identifier>?
+            public let appStoreVersionExperimentTreatments: Relationship<[Identifier]>?
+        }
+    }
+
+    public typealias AppStoreVersionExperimentTreatment = Resource<AppStoreVersionExperimentTreatmentSchema>
+    public enum AppStoreVersionExperimentTreatmentSchema: Schema {
+        public static let resourceType = "appStoreVersionExperimentTreatments"
+        public struct Attributes: Decodable, Sendable {
+            public let name: String?
+            public let appIcon: ImageAsset?
+            public let appIconName: String?
+            public let promotedDate: String?
+        }
+        public struct Relationships: Decodable, Sendable {
+            public let appStoreVersionExperiment: Relationship<Identifier>?
+            public let appStoreVersionExperimentV2: Relationship<Identifier>?
+            public let appStoreVersionExperimentTreatmentLocalizations: Relationship<[Identifier]>?
+        }
+    }
+
     public typealias AppStoreVersionExperimentTreatmentLocalization = Resource<AppStoreVersionExperimentTreatmentLocalizationSchema>
     public enum AppStoreVersionExperimentTreatmentLocalizationSchema: Schema {
         public static let resourceType = "appStoreVersionExperimentTreatmentLocalizations"
@@ -304,6 +933,26 @@ extension PurchaseModels {
             public let appScreenshotSets: Relationship<[Identifier]>?
             public let appPreviewSets: Relationship<[Identifier]>?
             public let placements: Relationship<[Identifier]>?
+        }
+    }
+
+    public typealias AppStoreVersionExperimentV2 = Resource<AppStoreVersionExperimentV2Schema>
+    public enum AppStoreVersionExperimentV2Schema: Schema {
+        public static let resourceType = "appStoreVersionExperiments"
+        public struct Attributes: Decodable, Sendable {
+            public let name: String?
+            public let platform: String?
+            public let trafficProportion: Int?
+            public let state: String?
+            public let reviewRequired: Bool?
+            public let startDate: String?
+            public let endDate: String?
+        }
+        public struct Relationships: Decodable, Sendable {
+            public let app: Relationship<Identifier>?
+            public let latestControlVersion: Relationship<Identifier>?
+            public let controlVersions: Relationship<[Identifier]>?
+            public let appStoreVersionExperimentTreatments: Relationship<[Identifier]>?
         }
     }
 
@@ -326,6 +975,746 @@ extension PurchaseModels {
             public let searchKeywords: Relationship<[Identifier]>?
             public let placements: Relationship<[Identifier]>?
         }
+    }
+
+    public typealias AppStoreVersionPhasedRelease = Resource<AppStoreVersionPhasedReleaseSchema>
+    public enum AppStoreVersionPhasedReleaseSchema: Schema {
+        public static let resourceType = "appStoreVersionPhasedReleases"
+        public struct Attributes: Decodable, Sendable {
+            public let phasedReleaseState: String?
+            public let startDate: String?
+            public let totalPauseDuration: Int?
+            public let currentDayNumber: Int?
+        }
+        public typealias Relationships = Empty
+    }
+
+    public typealias AppStoreVersionPromotion = Resource<AppStoreVersionPromotionSchema>
+    public enum AppStoreVersionPromotionSchema: Schema {
+        public static let resourceType = "appStoreVersionPromotions"
+        public typealias Attributes = Empty
+        public typealias Relationships = Empty
+    }
+
+    public typealias AppStoreVersionReleaseRequest = Resource<AppStoreVersionReleaseRequestSchema>
+    public enum AppStoreVersionReleaseRequestSchema: Schema {
+        public static let resourceType = "appStoreVersionReleaseRequests"
+        public typealias Attributes = Empty
+        public typealias Relationships = Empty
+    }
+
+    public typealias AppStoreVersionSubmission = Resource<AppStoreVersionSubmissionSchema>
+    public enum AppStoreVersionSubmissionSchema: Schema {
+        public static let resourceType = "appStoreVersionSubmissions"
+        public typealias Attributes = Empty
+        public struct Relationships: Decodable, Sendable {
+            public let appStoreVersion: Relationship<Identifier>?
+        }
+    }
+
+    public typealias BackgroundAssetVersion = Resource<BackgroundAssetVersionSchema>
+    public enum BackgroundAssetVersionSchema: Schema {
+        public static let resourceType = "backgroundAssetVersions"
+        public struct Attributes: Decodable, Sendable {
+            public struct StateDetails: Decodable, Sendable {
+                public let errors: [StateDetail]?
+                public let warnings: [StateDetail]?
+                public let infos: [StateDetail]?
+            }
+            public let createdDate: String?
+            public let platforms: [String]?
+            public let state: String?
+            public let stateDetails: StateDetails?
+            public let version: String?
+            public let locale: String?
+        }
+        public struct Relationships: Decodable, Sendable {
+            public let backgroundAsset: Relationship<Identifier>?
+            public let internalBetaRelease: Relationship<Identifier>?
+            public let externalBetaRelease: Relationship<Identifier>?
+            public let appStoreRelease: Relationship<Identifier>?
+            public let assetFile: Relationship<Identifier>?
+            public let manifestFile: Relationship<Identifier>?
+            public let backgroundAssetUploadFiles: RelatedLinks?
+        }
+    }
+
+    public typealias BetaAppClipInvocation = Resource<BetaAppClipInvocationSchema>
+    public enum BetaAppClipInvocationSchema: Schema {
+        public static let resourceType = "betaAppClipInvocations"
+        public struct Attributes: Decodable, Sendable {
+            public let url: String?
+        }
+        public struct Relationships: Decodable, Sendable {
+            public let betaAppClipInvocationLocalizations: Relationship<[Identifier]>?
+        }
+    }
+
+    public typealias BetaAppClipInvocationLocalization = Resource<BetaAppClipInvocationLocalizationSchema>
+    public enum BetaAppClipInvocationLocalizationSchema: Schema {
+        public static let resourceType = "betaAppClipInvocationLocalizations"
+        public struct Attributes: Decodable, Sendable {
+            public let title: String?
+            public let locale: String?
+        }
+        public typealias Relationships = Empty
+    }
+
+    public typealias BetaAppLocalization = Resource<BetaAppLocalizationSchema>
+    public enum BetaAppLocalizationSchema: Schema {
+        public static let resourceType = "betaAppLocalizations"
+        public struct Attributes: Decodable, Sendable {
+            public let feedbackEmail: String?
+            public let marketingUrl: String?
+            public let privacyPolicyUrl: String?
+            public let tvOsPrivacyPolicy: String?
+            public let description: String?
+            public let locale: String?
+        }
+        public struct Relationships: Decodable, Sendable {
+            public let app: Relationship<Identifier>?
+        }
+    }
+
+    public typealias BetaAppReviewDetail = Resource<BetaAppReviewDetailSchema>
+    public enum BetaAppReviewDetailSchema: Schema {
+        public static let resourceType = "betaAppReviewDetails"
+        public struct Attributes: Decodable, Sendable {
+            public let contactFirstName: String?
+            public let contactLastName: String?
+            public let contactPhone: String?
+            public let contactEmail: String?
+            public let demoAccountName: String?
+            public let demoAccountPassword: String?
+            public let demoAccountRequired: Bool?
+            public let notes: String?
+        }
+        public struct Relationships: Decodable, Sendable {
+            public let app: Relationship<Identifier>?
+        }
+    }
+
+    public typealias BetaAppReviewSubmission = Resource<BetaAppReviewSubmissionSchema>
+    public enum BetaAppReviewSubmissionSchema: Schema {
+        public static let resourceType = "betaAppReviewSubmissions"
+        public struct Attributes: Decodable, Sendable {
+            public let betaReviewState: String?
+            public let submittedDate: String?
+        }
+        public struct Relationships: Decodable, Sendable {
+            public let build: Relationship<Identifier>?
+        }
+    }
+
+    public typealias BetaBuildLocalization = Resource<BetaBuildLocalizationSchema>
+    public enum BetaBuildLocalizationSchema: Schema {
+        public static let resourceType = "betaBuildLocalizations"
+        public struct Attributes: Decodable, Sendable {
+            public let whatsNew: String?
+            public let locale: String?
+        }
+        public struct Relationships: Decodable, Sendable {
+            public let build: Relationship<Identifier>?
+        }
+    }
+
+    public typealias BetaCrashLog = Resource<BetaCrashLogSchema>
+    public enum BetaCrashLogSchema: Schema {
+        public static let resourceType = "betaCrashLogs"
+        public struct Attributes: Decodable, Sendable {
+            public let logText: String?
+        }
+        public typealias Relationships = Empty
+    }
+
+    public typealias BetaFeedbackCrashSubmission = Resource<BetaFeedbackCrashSubmissionSchema>
+    public enum BetaFeedbackCrashSubmissionSchema: Schema {
+        public static let resourceType = "betaFeedbackCrashSubmissions"
+        public struct Attributes: Decodable, Sendable {
+            public let createdDate: String?
+            public let comment: String?
+            public let email: String?
+            public let deviceModel: String?
+            public let osVersion: String?
+            public let locale: String?
+            public let timeZone: String?
+            public let architecture: String?
+            public let connectionType: String?
+            public let pairedAppleWatch: String?
+            public let appUptimeInMilliseconds: Int?
+            public let diskBytesAvailable: Int?
+            public let diskBytesTotal: Int?
+            public let batteryPercentage: Int?
+            public let screenWidthInPoints: Int?
+            public let screenHeightInPoints: Int?
+            public let appPlatform: String?
+            public let devicePlatform: String?
+            public let deviceFamily: String?
+            public let buildBundleId: String?
+        }
+        public struct Relationships: Decodable, Sendable {
+            public let crashLog: RelatedLinks?
+            public let build: Relationship<Identifier>?
+            public let tester: Relationship<Identifier>?
+        }
+    }
+
+    public typealias BetaFeedbackScreenshotSubmission = Resource<BetaFeedbackScreenshotSubmissionSchema>
+    public enum BetaFeedbackScreenshotSubmissionSchema: Schema {
+        public static let resourceType = "betaFeedbackScreenshotSubmissions"
+        public struct Attributes: Decodable, Sendable {
+            public let createdDate: String?
+            public let comment: String?
+            public let email: String?
+            public let deviceModel: String?
+            public let osVersion: String?
+            public let locale: String?
+            public let timeZone: String?
+            public let architecture: String?
+            public let connectionType: String?
+            public let pairedAppleWatch: String?
+            public let appUptimeInMilliseconds: Int?
+            public let diskBytesAvailable: Int?
+            public let diskBytesTotal: Int?
+            public let batteryPercentage: Int?
+            public let screenWidthInPoints: Int?
+            public let screenHeightInPoints: Int?
+            public let appPlatform: String?
+            public let devicePlatform: String?
+            public let deviceFamily: String?
+            public let buildBundleId: String?
+            public let screenshots: [BetaFeedbackScreenshotImage]?
+        }
+        public struct Relationships: Decodable, Sendable {
+            public let build: Relationship<Identifier>?
+            public let tester: Relationship<Identifier>?
+        }
+    }
+
+    public struct BetaFeedbackScreenshotImage: Decodable, Sendable {
+        public let url: String?
+        public let width: Int?
+        public let height: Int?
+        public let expirationDate: String?
+    }
+
+    public typealias BetaGroup = Resource<BetaGroupSchema>
+    public enum BetaGroupSchema: Schema {
+        public static let resourceType = "betaGroups"
+        public struct Attributes: Decodable, Sendable {
+            public let name: String?
+            public let createdDate: String?
+            public let isInternalGroup: Bool?
+            public let hasAccessToAllBuilds: Bool?
+            public let publicLinkEnabled: Bool?
+            public let publicLinkId: String?
+            public let publicLinkLimitEnabled: Bool?
+            public let publicLinkLimit: Int?
+            public let publicLink: String?
+            public let feedbackEnabled: Bool?
+            public let iosBuildsAvailableForAppleSiliconMac: Bool?
+            public let iosBuildsAvailableForAppleVision: Bool?
+        }
+        public struct Relationships: Decodable, Sendable {
+            public let app: Relationship<Identifier>?
+            public let builds: Relationship<[Identifier]>?
+            public let betaTesters: Relationship<[Identifier]>?
+            public let betaRecruitmentCriteria: Relationship<Identifier>?
+            public let betaRecruitmentCriterionCompatibleBuildCheck: RelatedLinks?
+        }
+    }
+
+    public typealias BetaLicenseAgreement = Resource<BetaLicenseAgreementSchema>
+    public enum BetaLicenseAgreementSchema: Schema {
+        public static let resourceType = "betaLicenseAgreements"
+        public struct Attributes: Decodable, Sendable {
+            public let agreementText: String?
+        }
+        public struct Relationships: Decodable, Sendable {
+            public let app: Relationship<Identifier>?
+        }
+    }
+
+    public typealias BetaRecruitmentCriterion = Resource<BetaRecruitmentCriterionSchema>
+    public enum BetaRecruitmentCriterionSchema: Schema {
+        public static let resourceType = "betaRecruitmentCriteria"
+        public struct Attributes: Decodable, Sendable {
+            public let lastModifiedDate: String?
+            public let deviceFamilyOsVersionFilters: [DeviceFamilyOsVersionFilter]?
+        }
+        public typealias Relationships = Empty
+    }
+
+    public typealias BetaRecruitmentCriterionCompatibleBuildCheck = Resource<BetaRecruitmentCriterionCompatibleBuildCheckSchema>
+    public enum BetaRecruitmentCriterionCompatibleBuildCheckSchema: Schema {
+        public static let resourceType = "betaRecruitmentCriterionCompatibleBuildChecks"
+        public struct Attributes: Decodable, Sendable {
+            public let hasCompatibleBuild: Bool?
+        }
+        public typealias Relationships = Empty
+    }
+
+    public typealias BetaRecruitmentCriterionOption = Resource<BetaRecruitmentCriterionOptionSchema>
+    public enum BetaRecruitmentCriterionOptionSchema: Schema {
+        public static let resourceType = "betaRecruitmentCriterionOptions"
+        public struct Attributes: Decodable, Sendable {
+            public struct DeviceFamilyOsVersionsItem: Decodable, Sendable {
+                public let deviceFamily: String?
+                public let osVersions: [String]?
+            }
+            public let deviceFamilyOsVersions: [DeviceFamilyOsVersionsItem]?
+        }
+        public typealias Relationships = Empty
+    }
+
+    public typealias BetaTester = Resource<BetaTesterSchema>
+    public enum BetaTesterSchema: Schema {
+        public static let resourceType = "betaTesters"
+        public struct Attributes: Decodable, Sendable {
+            public struct AppDevicesItem: Decodable, Sendable {
+                public let model: String?
+                public let platform: String?
+                public let osVersion: String?
+                public let appBuildVersion: String?
+            }
+            public let firstName: String?
+            public let lastName: String?
+            public let email: String?
+            public let inviteType: String?
+            public let state: String?
+            public let appDevices: [AppDevicesItem]?
+        }
+        public struct Relationships: Decodable, Sendable {
+            public let apps: Relationship<[Identifier]>?
+            public let betaGroups: Relationship<[Identifier]>?
+            public let builds: Relationship<[Identifier]>?
+        }
+    }
+
+    public typealias BetaTesterInvitation = Resource<BetaTesterInvitationSchema>
+    public enum BetaTesterInvitationSchema: Schema {
+        public static let resourceType = "betaTesterInvitations"
+        public typealias Attributes = Empty
+        public typealias Relationships = Empty
+    }
+
+    public typealias Build = Resource<BuildSchema>
+    public enum BuildSchema: Schema {
+        public static let resourceType = "builds"
+        public struct Attributes: Decodable, Sendable {
+            public let version: String?
+            public let uploadedDate: String?
+            public let expirationDate: String?
+            public let expired: Bool?
+            public let minOsVersion: String?
+            public let lsMinimumSystemVersion: String?
+            public let computedMinMacOsVersion: String?
+            public let computedMinVisionOsVersion: String?
+            public let iconAssetToken: ImageAsset?
+            public let processingState: String?
+            public let buildAudienceType: String?
+            public let usesNonExemptEncryption: Bool?
+        }
+        public struct Relationships: Decodable, Sendable {
+            public let preReleaseVersion: Relationship<Identifier>?
+            public let individualTesters: Relationship<[Identifier]>?
+            public let betaGroups: Relationship<[Identifier]>?
+            public let betaBuildLocalizations: Relationship<[Identifier]>?
+            public let appEncryptionDeclaration: Relationship<Identifier>?
+            public let betaAppReviewSubmission: Relationship<Identifier>?
+            public let app: Relationship<Identifier>?
+            public let buildBetaDetail: Relationship<Identifier>?
+            public let appStoreVersion: Relationship<Identifier>?
+            public let icons: Relationship<[Identifier]>?
+            public let buildBundles: Relationship<[Identifier]>?
+            public let buildUpload: Relationship<Identifier>?
+            public let perfPowerMetrics: RelatedLinks?
+            public let diagnosticSignatures: RelatedLinks?
+        }
+    }
+
+    public typealias BuildBetaDetail = Resource<BuildBetaDetailSchema>
+    public enum BuildBetaDetailSchema: Schema {
+        public static let resourceType = "buildBetaDetails"
+        public struct Attributes: Decodable, Sendable {
+            public let autoNotifyEnabled: Bool?
+            public let internalBuildState: String?
+            public let externalBuildState: String?
+        }
+        public struct Relationships: Decodable, Sendable {
+            public let build: Relationship<Identifier>?
+        }
+    }
+
+    public typealias BuildBetaNotification = Resource<BuildBetaNotificationSchema>
+    public enum BuildBetaNotificationSchema: Schema {
+        public static let resourceType = "buildBetaNotifications"
+        public typealias Attributes = Empty
+        public typealias Relationships = Empty
+    }
+
+    public typealias BuildBundle = Resource<BuildBundleSchema>
+    public enum BuildBundleSchema: Schema {
+        public static let resourceType = "buildBundles"
+        public struct Attributes: Decodable, Sendable {
+            public struct Entitlements: Decodable, Sendable {
+
+            }
+            public let bundleId: String?
+            public let bundleType: String?
+            public let sdkBuild: String?
+            public let platformBuild: String?
+            public let fileName: String?
+            public let hasSirikit: Bool?
+            public let hasOnDemandResources: Bool?
+            public let hasPrerenderedIcon: Bool?
+            public let usesLocationServices: Bool?
+            public let isIosBuildMacAppStoreCompatible: Bool?
+            public let includesSymbols: Bool?
+            public let dSYMUrl: String?
+            public let supportedArchitectures: [String]?
+            public let requiredCapabilities: [String]?
+            public let deviceProtocols: [String]?
+            public let locales: [String]?
+            public let entitlements: Entitlements?
+            public let baDownloadAllowance: Int?
+            public let baMaxInstallSize: Int?
+            public let minimumOsVersion: String?
+        }
+        public struct Relationships: Decodable, Sendable {
+            public let appClipDomainCacheStatus: Relationship<Identifier>?
+            public let appClipDomainDebugStatus: Relationship<Identifier>?
+            public let betaAppClipInvocations: Relationship<[Identifier]>?
+            public let buildBundleFileSizes: Relationship<[Identifier]>?
+        }
+    }
+
+    public typealias BuildBundleFileSize = Resource<BuildBundleFileSizeSchema>
+    public enum BuildBundleFileSizeSchema: Schema {
+        public static let resourceType = "buildBundleFileSizes"
+        public struct Attributes: Decodable, Sendable {
+            public let deviceModel: String?
+            public let osVersion: String?
+            public let downloadBytes: Int?
+            public let installBytes: Int?
+        }
+        public typealias Relationships = Empty
+    }
+
+    public typealias BuildIcon = Resource<BuildIconSchema>
+    public enum BuildIconSchema: Schema {
+        public static let resourceType = "buildIcons"
+        public struct Attributes: Decodable, Sendable {
+            public let iconAsset: ImageAsset?
+            public let iconType: String?
+            public let masked: Bool?
+            public let name: String?
+        }
+        public typealias Relationships = Empty
+    }
+
+    public typealias BuildUpload = Resource<BuildUploadSchema>
+    public enum BuildUploadSchema: Schema {
+        public static let resourceType = "buildUploads"
+        public struct Attributes: Decodable, Sendable {
+            public struct State: Decodable, Sendable {
+                public let errors: [StateDetail]?
+                public let warnings: [StateDetail]?
+                public let infos: [StateDetail]?
+                public let state: String?
+            }
+            public let cfBundleShortVersionString: String?
+            public let cfBundleVersion: String?
+            public let createdDate: String?
+            public let state: State?
+            public let platform: String?
+            public let uploadedDate: String?
+        }
+        public struct Relationships: Decodable, Sendable {
+            public let build: Relationship<Identifier>?
+            public let assetFile: Relationship<Identifier>?
+            public let assetDescriptionFile: Relationship<Identifier>?
+            public let assetSpiFile: Relationship<Identifier>?
+            public let buildUploadFiles: RelatedLinks?
+        }
+    }
+
+    public typealias BuildUploadFile = Resource<BuildUploadFileSchema>
+    public enum BuildUploadFileSchema: Schema {
+        public static let resourceType = "buildUploadFiles"
+        public struct Attributes: Decodable, Sendable {
+            public let assetDeliveryState: AppMediaAssetState?
+            public let assetToken: String?
+            public let assetType: String?
+            public let fileName: String?
+            public let fileSize: Int?
+            public let sourceFileChecksums: Checksums?
+            public let uploadOperations: [DeliveryFileUploadOperation]?
+            public let uti: String?
+        }
+        public typealias Relationships = Empty
+    }
+
+    public struct Checksums: Decodable, Sendable {
+        public struct File: Decodable, Sendable {
+            public let hash: String?
+            public let algorithm: String?
+        }
+        public struct Composite: Decodable, Sendable {
+            public let hash: String?
+            public let algorithm: String?
+        }
+        public let file: File?
+        public let composite: Composite?
+    }
+
+    public typealias CiProduct = Resource<CiProductSchema>
+    public enum CiProductSchema: Schema {
+        public static let resourceType = "ciProducts"
+        public struct Attributes: Decodable, Sendable {
+            public let name: String?
+            public let createdDate: String?
+            public let productType: String?
+        }
+        public struct Relationships: Decodable, Sendable {
+            public let app: Relationship<Identifier>?
+            public let bundleId: Relationship<Identifier>?
+            public let workflows: RelatedLinks?
+            public let primaryRepositories: Relationship<[Identifier]>?
+            public let additionalRepositories: RelatedLinks?
+            public let buildRuns: RelatedLinks?
+        }
+    }
+
+    public typealias CustomerReview = Resource<CustomerReviewSchema>
+    public enum CustomerReviewSchema: Schema {
+        public static let resourceType = "customerReviews"
+        public struct Attributes: Decodable, Sendable {
+            public let rating: Int?
+            public let title: String?
+            public let body: String?
+            public let reviewerNickname: String?
+            public let createdDate: String?
+            public let territory: String?
+        }
+        public struct Relationships: Decodable, Sendable {
+            public let response: Relationship<Identifier>?
+            public let reviewTerritory: Relationship<Identifier>?
+        }
+    }
+
+    public typealias CustomerReviewResponseV1 = Resource<CustomerReviewResponseV1Schema>
+    public enum CustomerReviewResponseV1Schema: Schema {
+        public static let resourceType = "customerReviewResponses"
+        public struct Attributes: Decodable, Sendable {
+            public let responseBody: String?
+            public let lastModifiedDate: String?
+            public let state: String?
+        }
+        public struct Relationships: Decodable, Sendable {
+            public let review: Relationship<Identifier>?
+        }
+    }
+
+    public typealias CustomerReviewSummarization = Resource<CustomerReviewSummarizationSchema>
+    public enum CustomerReviewSummarizationSchema: Schema {
+        public static let resourceType = "customerReviewSummarizations"
+        public struct Attributes: Decodable, Sendable {
+            public let createdDate: String?
+            public let locale: String?
+            public let platform: String?
+            public let text: String?
+        }
+        public struct Relationships: Decodable, Sendable {
+            public let territory: Relationship<Identifier>?
+        }
+    }
+
+    public struct DeliveryFileUploadOperation: Decodable, Sendable {
+        public let method: String?
+        public let url: String?
+        public let length: Int?
+        public let offset: Int?
+        public let requestHeaders: [HttpHeader]?
+        public let expiration: String?
+        public let partNumber: Int?
+        public let entityTag: String?
+    }
+
+    public struct DeviceFamilyOsVersionFilter: Decodable, Sendable {
+        public let deviceFamily: String?
+        public let minimumOsInclusive: String?
+        public let maximumOsInclusive: String?
+    }
+
+    public typealias DiagnosticSignature = Resource<DiagnosticSignatureSchema>
+    public enum DiagnosticSignatureSchema: Schema {
+        public static let resourceType = "diagnosticSignatures"
+        public struct Attributes: Decodable, Sendable {
+            public let diagnosticType: String?
+            public let signature: String?
+            public let weight: Decimal?
+            public let insight: DiagnosticInsight?
+        }
+        public struct Relationships: Decodable, Sendable {
+            public let logs: RelatedLinks?
+        }
+    }
+
+    public struct DiagnosticInsight: Decodable, Sendable {
+        public struct ReferenceVersionsItem: Decodable, Sendable {
+            public let version: String?
+            public let value: Decimal?
+        }
+        public let insightType: String?
+        public let direction: String?
+        public let referenceVersions: [ReferenceVersionsItem]?
+    }
+
+    public typealias EndUserLicenseAgreement = Resource<EndUserLicenseAgreementSchema>
+    public enum EndUserLicenseAgreementSchema: Schema {
+        public static let resourceType = "endUserLicenseAgreements"
+        public struct Attributes: Decodable, Sendable {
+            public let agreementText: String?
+        }
+        public struct Relationships: Decodable, Sendable {
+            public let app: Relationship<Identifier>?
+            public let territories: Relationship<[Identifier]>?
+        }
+    }
+
+    public typealias GameCenterAchievementVersionV2 = Resource<GameCenterAchievementVersionV2Schema>
+    public enum GameCenterAchievementVersionV2Schema: Schema {
+        public static let resourceType = "gameCenterAchievementVersions"
+        public struct Attributes: Decodable, Sendable {
+            public let version: Int?
+            public let state: String?
+        }
+        public struct Relationships: Decodable, Sendable {
+            public let achievement: Relationship<Identifier>?
+            public let localizations: Relationship<[Identifier]>?
+        }
+    }
+
+    public typealias GameCenterActivityVersion = Resource<GameCenterActivityVersionSchema>
+    public enum GameCenterActivityVersionSchema: Schema {
+        public static let resourceType = "gameCenterActivityVersions"
+        public struct Attributes: Decodable, Sendable {
+            public let version: Int?
+            public let state: String?
+            public let fallbackUrl: String?
+        }
+        public struct Relationships: Decodable, Sendable {
+            public let activity: Relationship<Identifier>?
+            public let localizations: Relationship<[Identifier]>?
+            public let defaultImage: Relationship<Identifier>?
+            public let releases: Relationship<[Identifier]>?
+        }
+    }
+
+    public typealias GameCenterAppVersion = Resource<GameCenterAppVersionSchema>
+    public enum GameCenterAppVersionSchema: Schema {
+        public static let resourceType = "gameCenterAppVersions"
+        public struct Attributes: Decodable, Sendable {
+            public let enabled: Bool?
+        }
+        public struct Relationships: Decodable, Sendable {
+            public let compatibilityVersions: Relationship<[Identifier]>?
+            public let appStoreVersion: Relationship<Identifier>?
+        }
+    }
+
+    public typealias GameCenterChallengeVersion = Resource<GameCenterChallengeVersionSchema>
+    public enum GameCenterChallengeVersionSchema: Schema {
+        public static let resourceType = "gameCenterChallengeVersions"
+        public struct Attributes: Decodable, Sendable {
+            public let version: Int?
+            public let state: String?
+        }
+        public struct Relationships: Decodable, Sendable {
+            public let challenge: Relationship<Identifier>?
+            public let localizations: Relationship<[Identifier]>?
+            public let releases: Relationship<[Identifier]>?
+            public let defaultImage: Relationship<Identifier>?
+        }
+    }
+
+    public typealias GameCenterDetail = Resource<GameCenterDetailSchema>
+    public enum GameCenterDetailSchema: Schema {
+        public static let resourceType = "gameCenterDetails"
+        public struct Attributes: Decodable, Sendable {
+            public let arcadeEnabled: Bool?
+            public let challengeEnabled: Bool?
+        }
+        public struct Relationships: Decodable, Sendable {
+            public let app: Relationship<Identifier>?
+            public let gameCenterAppVersions: Relationship<[Identifier]>?
+            public let gameCenterGroup: Relationship<Identifier>?
+            public let gameCenterLeaderboards: Relationship<[Identifier]>?
+            public let gameCenterLeaderboardsV2: Relationship<[Identifier]>?
+            public let gameCenterLeaderboardSets: Relationship<[Identifier]>?
+            public let gameCenterLeaderboardSetsV2: Relationship<[Identifier]>?
+            public let gameCenterAchievements: Relationship<[Identifier]>?
+            public let gameCenterAchievementsV2: Relationship<[Identifier]>?
+            public let gameCenterActivities: Relationship<[Identifier]>?
+            public let gameCenterChallenges: Relationship<[Identifier]>?
+            public let defaultLeaderboard: Relationship<Identifier>?
+            public let defaultLeaderboardV2: Relationship<Identifier>?
+            public let defaultGroupLeaderboard: Relationship<Identifier>?
+            public let defaultGroupLeaderboardV2: Relationship<Identifier>?
+            public let achievementReleases: Relationship<[Identifier]>?
+            public let activityReleases: Relationship<[Identifier]>?
+            public let challengeReleases: Relationship<[Identifier]>?
+            public let leaderboardReleases: Relationship<[Identifier]>?
+            public let leaderboardSetReleases: Relationship<[Identifier]>?
+            public let blockedPlayers: RelatedLinks?
+            public let challengesMinimumPlatformVersions: Relationship<[Identifier]>?
+        }
+    }
+
+    public typealias GameCenterEnabledVersion = Resource<GameCenterEnabledVersionSchema>
+    public enum GameCenterEnabledVersionSchema: Schema {
+        public static let resourceType = "gameCenterEnabledVersions"
+        public struct Attributes: Decodable, Sendable {
+            public let platform: String?
+            public let versionString: String?
+            public let iconAsset: ImageAsset?
+        }
+        public struct Relationships: Decodable, Sendable {
+            public let compatibleVersions: Relationship<[Identifier]>?
+            public let app: Relationship<Identifier>?
+        }
+    }
+
+    public typealias GameCenterLeaderboardSetVersionV2 = Resource<GameCenterLeaderboardSetVersionV2Schema>
+    public enum GameCenterLeaderboardSetVersionV2Schema: Schema {
+        public static let resourceType = "gameCenterLeaderboardSetVersions"
+        public struct Attributes: Decodable, Sendable {
+            public let version: Int?
+            public let state: String?
+        }
+        public struct Relationships: Decodable, Sendable {
+            public let leaderboardSet: Relationship<Identifier>?
+            public let localizations: Relationship<[Identifier]>?
+        }
+    }
+
+    public typealias GameCenterLeaderboardVersionV2 = Resource<GameCenterLeaderboardVersionV2Schema>
+    public enum GameCenterLeaderboardVersionV2Schema: Schema {
+        public static let resourceType = "gameCenterLeaderboardVersions"
+        public struct Attributes: Decodable, Sendable {
+            public let version: Int?
+            public let state: String?
+        }
+        public struct Relationships: Decodable, Sendable {
+            public let leaderboard: Relationship<Identifier>?
+            public let localizations: Relationship<[Identifier]>?
+        }
+    }
+
+    public struct HttpHeader: Decodable, Sendable {
+        public let name: String?
+        public let value: String?
     }
 
     public struct ImageAsset: Decodable, Sendable {
@@ -364,17 +1753,6 @@ extension PurchaseModels {
         public struct Relationships: Decodable, Sendable {
             public let inAppPurchaseV2: Relationship<Identifier>?
         }
-    }
-
-    public struct AppMediaAssetState: Decodable, Sendable {
-        public let errors: [AppMediaStateError]?
-        public let warnings: [AppMediaStateError]?
-        public let state: String?
-    }
-
-    public struct AppMediaStateError: Decodable, Sendable {
-        public let code: String?
-        public let description: String?
     }
 
     public typealias InAppPurchaseAvailability = Resource<InAppPurchaseAvailabilitySchema>
@@ -608,6 +1986,19 @@ extension PurchaseModels {
         }
     }
 
+    public typealias PrereleaseVersion = Resource<PrereleaseVersionSchema>
+    public enum PrereleaseVersionSchema: Schema {
+        public static let resourceType = "preReleaseVersions"
+        public struct Attributes: Decodable, Sendable {
+            public let version: String?
+            public let platform: String?
+        }
+        public struct Relationships: Decodable, Sendable {
+            public let builds: Relationship<[Identifier]>?
+            public let app: Relationship<Identifier>?
+        }
+    }
+
     public struct PreviewFrameImage: Decodable, Sendable {
         public let image: ImageAsset?
         public let state: AppMediaPreviewFrameImageState?
@@ -697,6 +2088,65 @@ extension PurchaseModels {
         public struct Relationships: Decodable, Sendable {
             public let territory: Relationship<Identifier>?
             public let subscriptionPricePoint: Relationship<Identifier>?
+        }
+    }
+
+    public typealias ReviewSubmission = Resource<ReviewSubmissionSchema>
+    public enum ReviewSubmissionSchema: Schema {
+        public static let resourceType = "reviewSubmissions"
+        public struct Attributes: Decodable, Sendable {
+            public let platform: String?
+            public let submittedDate: String?
+            public let state: String?
+        }
+        public struct Relationships: Decodable, Sendable {
+            public let app: Relationship<Identifier>?
+            public let items: Relationship<[Identifier]>?
+            public let appStoreVersionForReview: Relationship<Identifier>?
+            public let submittedByActor: Relationship<Identifier>?
+            public let lastUpdatedByActor: Relationship<Identifier>?
+        }
+    }
+
+    public typealias ReviewSubmissionItem = Resource<ReviewSubmissionItemSchema>
+    public enum ReviewSubmissionItemSchema: Schema {
+        public static let resourceType = "reviewSubmissionItems"
+        public struct Attributes: Decodable, Sendable {
+            public let state: String?
+        }
+        public struct Relationships: Decodable, Sendable {
+            public let appStoreVersion: Relationship<Identifier>?
+            public let appCustomProductPageVersion: Relationship<Identifier>?
+            public let appStoreVersionExperiment: Relationship<Identifier>?
+            public let appStoreVersionExperimentV2: Relationship<Identifier>?
+            public let appEvent: Relationship<Identifier>?
+            public let appAssetLibraryImage: Relationship<Identifier>?
+            public let appAssetLibraryVideo: Relationship<Identifier>?
+            public let backgroundAssetVersion: Relationship<Identifier>?
+            public let gameCenterAchievementVersion: Relationship<Identifier>?
+            public let gameCenterActivityVersion: Relationship<Identifier>?
+            public let gameCenterChallengeVersion: Relationship<Identifier>?
+            public let gameCenterLeaderboardSetVersion: Relationship<Identifier>?
+            public let gameCenterLeaderboardVersion: Relationship<Identifier>?
+            public let inAppPurchaseVersion: Relationship<Identifier>?
+            public let subscriptionVersion: Relationship<Identifier>?
+            public let subscriptionGroupVersion: Relationship<Identifier>?
+            public let retentionMessageVersion: Relationship<Identifier>?
+        }
+    }
+
+    public typealias RoutingAppCoverage = Resource<RoutingAppCoverageSchema>
+    public enum RoutingAppCoverageSchema: Schema {
+        public static let resourceType = "routingAppCoverages"
+        public struct Attributes: Decodable, Sendable {
+            public let fileSize: Int?
+            public let fileName: String?
+            public let sourceFileChecksum: String?
+            public let uploadOperations: [UploadOperation]?
+            public let assetDeliveryState: AppMediaAssetState?
+        }
+        public struct Relationships: Decodable, Sendable {
+            public let appStoreVersion: Relationship<Identifier>?
         }
     }
 
@@ -1153,17 +2603,23 @@ extension PurchaseModels {
         public typealias Relationships = Empty
     }
 
+    public typealias TerritoryAgeRating = Resource<TerritoryAgeRatingSchema>
+    public enum TerritoryAgeRatingSchema: Schema {
+        public static let resourceType = "territoryAgeRatings"
+        public struct Attributes: Decodable, Sendable {
+            public let appStoreAgeRating: String?
+        }
+        public struct Relationships: Decodable, Sendable {
+            public let territory: Relationship<Identifier>?
+        }
+    }
+
     public struct UploadOperation: Decodable, Sendable {
         public let method: String?
         public let url: String?
         public let length: Int?
         public let offset: Int?
         public let requestHeaders: [HttpHeader]?
-    }
-
-    public struct HttpHeader: Decodable, Sendable {
-        public let name: String?
-        public let value: String?
     }
 
     public typealias WinBackOffer = Resource<WinBackOfferSchema>
@@ -1223,6 +2679,372 @@ extension PurchaseModels {
             case "appStoreVersionExperimentTreatmentLocalizations": self = .appStoreVersionExperimentTreatmentLocalization(try AppStoreVersionExperimentTreatmentLocalization(from: decoder))
             case "appStoreVersionLocalizations": self = .appStoreVersionLocalization(try AppStoreVersionLocalization(from: decoder))
             case "retentionMessageVersions": self = .retentionMessageVersion(try RetentionMessageVersion(from: decoder))
+            default: self = .unknown(try IAPValue(from: decoder))
+            }
+        }
+    }
+
+    public enum AppInfoIncluded: Decodable, Sendable {
+        case ageRatingDeclaration(AgeRatingDeclaration)
+        case appCategory(AppCategory)
+        case appInfoLocalization(AppInfoLocalization)
+        case app(App)
+        case unknown(IAPValue)
+
+        public init(from decoder: Decoder) throws {
+            switch try Discriminator(from: decoder).type {
+            case "ageRatingDeclarations": self = .ageRatingDeclaration(try AgeRatingDeclaration(from: decoder))
+            case "appCategories": self = .appCategory(try AppCategory(from: decoder))
+            case "appInfoLocalizations": self = .appInfoLocalization(try AppInfoLocalization(from: decoder))
+            case "apps": self = .app(try App(from: decoder))
+            default: self = .unknown(try IAPValue(from: decoder))
+            }
+        }
+    }
+
+    public enum AppPreviewSetIncluded: Decodable, Sendable {
+        case appCustomProductPageLocalization(AppCustomProductPageLocalization)
+        case appPreview(AppPreview)
+        case appStoreVersionExperimentTreatmentLocalization(AppStoreVersionExperimentTreatmentLocalization)
+        case appStoreVersionLocalization(AppStoreVersionLocalization)
+        case unknown(IAPValue)
+
+        public init(from decoder: Decoder) throws {
+            switch try Discriminator(from: decoder).type {
+            case "appCustomProductPageLocalizations": self = .appCustomProductPageLocalization(try AppCustomProductPageLocalization(from: decoder))
+            case "appPreviews": self = .appPreview(try AppPreview(from: decoder))
+            case "appStoreVersionExperimentTreatmentLocalizations": self = .appStoreVersionExperimentTreatmentLocalization(try AppStoreVersionExperimentTreatmentLocalization(from: decoder))
+            case "appStoreVersionLocalizations": self = .appStoreVersionLocalization(try AppStoreVersionLocalization(from: decoder))
+            default: self = .unknown(try IAPValue(from: decoder))
+            }
+        }
+    }
+
+    public enum AppIncluded: Decodable, Sendable {
+        case androidToIosAppMappingDetail(AndroidToIosAppMappingDetail)
+        case appClip(AppClip)
+        case appCustomProductPage(AppCustomProductPage)
+        case appEncryptionDeclaration(AppEncryptionDeclaration)
+        case appEvent(AppEvent)
+        case appInfo(AppInfo)
+        case appStoreVersionExperimentV2(AppStoreVersionExperimentV2)
+        case appStoreVersion(AppStoreVersion)
+        case betaAppLocalization(BetaAppLocalization)
+        case betaAppReviewDetail(BetaAppReviewDetail)
+        case betaGroup(BetaGroup)
+        case betaLicenseAgreement(BetaLicenseAgreement)
+        case buildIcon(BuildIcon)
+        case build(Build)
+        case ciProduct(CiProduct)
+        case endUserLicenseAgreement(EndUserLicenseAgreement)
+        case gameCenterDetail(GameCenterDetail)
+        case gameCenterEnabledVersion(GameCenterEnabledVersion)
+        case inAppPurchase(InAppPurchase)
+        case prereleaseVersion(PrereleaseVersion)
+        case promotedPurchase(PromotedPurchase)
+        case retentionMessage(RetentionMessage)
+        case reviewSubmission(ReviewSubmission)
+        case subscriptionGracePeriod(SubscriptionGracePeriod)
+        case subscriptionGroup(SubscriptionGroup)
+        case unknown(IAPValue)
+
+        public init(from decoder: Decoder) throws {
+            switch try Discriminator(from: decoder).type {
+            case "androidToIosAppMappingDetails": self = .androidToIosAppMappingDetail(try AndroidToIosAppMappingDetail(from: decoder))
+            case "appClips": self = .appClip(try AppClip(from: decoder))
+            case "appCustomProductPages": self = .appCustomProductPage(try AppCustomProductPage(from: decoder))
+            case "appEncryptionDeclarations": self = .appEncryptionDeclaration(try AppEncryptionDeclaration(from: decoder))
+            case "appEvents": self = .appEvent(try AppEvent(from: decoder))
+            case "appInfos": self = .appInfo(try AppInfo(from: decoder))
+            case "appStoreVersionExperiments": self = .appStoreVersionExperimentV2(try AppStoreVersionExperimentV2(from: decoder))
+            case "appStoreVersions": self = .appStoreVersion(try AppStoreVersion(from: decoder))
+            case "betaAppLocalizations": self = .betaAppLocalization(try BetaAppLocalization(from: decoder))
+            case "betaAppReviewDetails": self = .betaAppReviewDetail(try BetaAppReviewDetail(from: decoder))
+            case "betaGroups": self = .betaGroup(try BetaGroup(from: decoder))
+            case "betaLicenseAgreements": self = .betaLicenseAgreement(try BetaLicenseAgreement(from: decoder))
+            case "buildIcons": self = .buildIcon(try BuildIcon(from: decoder))
+            case "builds": self = .build(try Build(from: decoder))
+            case "ciProducts": self = .ciProduct(try CiProduct(from: decoder))
+            case "endUserLicenseAgreements": self = .endUserLicenseAgreement(try EndUserLicenseAgreement(from: decoder))
+            case "gameCenterDetails": self = .gameCenterDetail(try GameCenterDetail(from: decoder))
+            case "gameCenterEnabledVersions": self = .gameCenterEnabledVersion(try GameCenterEnabledVersion(from: decoder))
+            case "inAppPurchases": self = .inAppPurchase(try InAppPurchase(from: decoder))
+            case "preReleaseVersions": self = .prereleaseVersion(try PrereleaseVersion(from: decoder))
+            case "promotedPurchases": self = .promotedPurchase(try PromotedPurchase(from: decoder))
+            case "retentionMessages": self = .retentionMessage(try RetentionMessage(from: decoder))
+            case "reviewSubmissions": self = .reviewSubmission(try ReviewSubmission(from: decoder))
+            case "subscriptionGracePeriods": self = .subscriptionGracePeriod(try SubscriptionGracePeriod(from: decoder))
+            case "subscriptionGroups": self = .subscriptionGroup(try SubscriptionGroup(from: decoder))
+            default: self = .unknown(try IAPValue(from: decoder))
+            }
+        }
+    }
+
+    public enum AppScreenshotSetIncluded: Decodable, Sendable {
+        case appCustomProductPageLocalization(AppCustomProductPageLocalization)
+        case appScreenshot(AppScreenshot)
+        case appStoreVersionExperimentTreatmentLocalization(AppStoreVersionExperimentTreatmentLocalization)
+        case appStoreVersionLocalization(AppStoreVersionLocalization)
+        case unknown(IAPValue)
+
+        public init(from decoder: Decoder) throws {
+            switch try Discriminator(from: decoder).type {
+            case "appCustomProductPageLocalizations": self = .appCustomProductPageLocalization(try AppCustomProductPageLocalization(from: decoder))
+            case "appScreenshots": self = .appScreenshot(try AppScreenshot(from: decoder))
+            case "appStoreVersionExperimentTreatmentLocalizations": self = .appStoreVersionExperimentTreatmentLocalization(try AppStoreVersionExperimentTreatmentLocalization(from: decoder))
+            case "appStoreVersionLocalizations": self = .appStoreVersionLocalization(try AppStoreVersionLocalization(from: decoder))
+            default: self = .unknown(try IAPValue(from: decoder))
+            }
+        }
+    }
+
+    public enum AppStoreReviewDetailIncluded: Decodable, Sendable {
+        case appStoreReviewAttachment(AppStoreReviewAttachment)
+        case appStoreVersion(AppStoreVersion)
+        case unknown(IAPValue)
+
+        public init(from decoder: Decoder) throws {
+            switch try Discriminator(from: decoder).type {
+            case "appStoreReviewAttachments": self = .appStoreReviewAttachment(try AppStoreReviewAttachment(from: decoder))
+            case "appStoreVersions": self = .appStoreVersion(try AppStoreVersion(from: decoder))
+            default: self = .unknown(try IAPValue(from: decoder))
+            }
+        }
+    }
+
+    public enum AppStoreVersionExperimentIncluded: Decodable, Sendable {
+        case appStoreVersionExperimentTreatment(AppStoreVersionExperimentTreatment)
+        case appStoreVersion(AppStoreVersion)
+        case unknown(IAPValue)
+
+        public init(from decoder: Decoder) throws {
+            switch try Discriminator(from: decoder).type {
+            case "appStoreVersionExperimentTreatments": self = .appStoreVersionExperimentTreatment(try AppStoreVersionExperimentTreatment(from: decoder))
+            case "appStoreVersions": self = .appStoreVersion(try AppStoreVersion(from: decoder))
+            default: self = .unknown(try IAPValue(from: decoder))
+            }
+        }
+    }
+
+    public enum AppStoreVersionExperimentTreatmentLocalizationIncluded: Decodable, Sendable {
+        case appAssetLibraryPlacement(AppAssetLibraryPlacement)
+        case appPreviewSet(AppPreviewSet)
+        case appScreenshotSet(AppScreenshotSet)
+        case appStoreVersionExperimentTreatment(AppStoreVersionExperimentTreatment)
+        case unknown(IAPValue)
+
+        public init(from decoder: Decoder) throws {
+            switch try Discriminator(from: decoder).type {
+            case "appAssetLibraryPlacements": self = .appAssetLibraryPlacement(try AppAssetLibraryPlacement(from: decoder))
+            case "appPreviewSets": self = .appPreviewSet(try AppPreviewSet(from: decoder))
+            case "appScreenshotSets": self = .appScreenshotSet(try AppScreenshotSet(from: decoder))
+            case "appStoreVersionExperimentTreatments": self = .appStoreVersionExperimentTreatment(try AppStoreVersionExperimentTreatment(from: decoder))
+            default: self = .unknown(try IAPValue(from: decoder))
+            }
+        }
+    }
+
+    public enum AppStoreVersionExperimentTreatmentIncluded: Decodable, Sendable {
+        case appStoreVersionExperimentTreatmentLocalization(AppStoreVersionExperimentTreatmentLocalization)
+        case appStoreVersionExperiment(AppStoreVersionExperiment)
+        case unknown(IAPValue)
+
+        public init(from decoder: Decoder) throws {
+            switch try Discriminator(from: decoder).type {
+            case "appStoreVersionExperimentTreatmentLocalizations": self = .appStoreVersionExperimentTreatmentLocalization(try AppStoreVersionExperimentTreatmentLocalization(from: decoder))
+            case "appStoreVersionExperiments": self = .appStoreVersionExperiment(try AppStoreVersionExperiment(from: decoder))
+            default: self = .unknown(try IAPValue(from: decoder))
+            }
+        }
+    }
+
+    public enum AppStoreVersionExperimentV2Included: Decodable, Sendable {
+        case appStoreVersionExperimentTreatment(AppStoreVersionExperimentTreatment)
+        case appStoreVersion(AppStoreVersion)
+        case app(App)
+        case unknown(IAPValue)
+
+        public init(from decoder: Decoder) throws {
+            switch try Discriminator(from: decoder).type {
+            case "appStoreVersionExperimentTreatments": self = .appStoreVersionExperimentTreatment(try AppStoreVersionExperimentTreatment(from: decoder))
+            case "appStoreVersions": self = .appStoreVersion(try AppStoreVersion(from: decoder))
+            case "apps": self = .app(try App(from: decoder))
+            default: self = .unknown(try IAPValue(from: decoder))
+            }
+        }
+    }
+
+    public enum AppStoreVersionLocalizationIncluded: Decodable, Sendable {
+        case appAssetLibraryPlacement(AppAssetLibraryPlacement)
+        case appKeyword(AppKeyword)
+        case appPreviewSet(AppPreviewSet)
+        case appScreenshotSet(AppScreenshotSet)
+        case appStoreVersion(AppStoreVersion)
+        case unknown(IAPValue)
+
+        public init(from decoder: Decoder) throws {
+            switch try Discriminator(from: decoder).type {
+            case "appAssetLibraryPlacements": self = .appAssetLibraryPlacement(try AppAssetLibraryPlacement(from: decoder))
+            case "appKeywords": self = .appKeyword(try AppKeyword(from: decoder))
+            case "appPreviewSets": self = .appPreviewSet(try AppPreviewSet(from: decoder))
+            case "appScreenshotSets": self = .appScreenshotSet(try AppScreenshotSet(from: decoder))
+            case "appStoreVersions": self = .appStoreVersion(try AppStoreVersion(from: decoder))
+            default: self = .unknown(try IAPValue(from: decoder))
+            }
+        }
+    }
+
+    public enum AppStoreVersionIncluded: Decodable, Sendable {
+        case alternativeDistributionPackage(AlternativeDistributionPackage)
+        case appClipDefaultExperience(AppClipDefaultExperience)
+        case appStoreReviewDetail(AppStoreReviewDetail)
+        case appStoreVersionExperiment(AppStoreVersionExperiment)
+        case appStoreVersionLocalization(AppStoreVersionLocalization)
+        case appStoreVersionPhasedRelease(AppStoreVersionPhasedRelease)
+        case appStoreVersionSubmission(AppStoreVersionSubmission)
+        case app(App)
+        case build(Build)
+        case gameCenterAppVersion(GameCenterAppVersion)
+        case routingAppCoverage(RoutingAppCoverage)
+        case unknown(IAPValue)
+
+        public init(from decoder: Decoder) throws {
+            switch try Discriminator(from: decoder).type {
+            case "alternativeDistributionPackages": self = .alternativeDistributionPackage(try AlternativeDistributionPackage(from: decoder))
+            case "appClipDefaultExperiences": self = .appClipDefaultExperience(try AppClipDefaultExperience(from: decoder))
+            case "appStoreReviewDetails": self = .appStoreReviewDetail(try AppStoreReviewDetail(from: decoder))
+            case "appStoreVersionExperiments": self = .appStoreVersionExperiment(try AppStoreVersionExperiment(from: decoder))
+            case "appStoreVersionLocalizations": self = .appStoreVersionLocalization(try AppStoreVersionLocalization(from: decoder))
+            case "appStoreVersionPhasedReleases": self = .appStoreVersionPhasedRelease(try AppStoreVersionPhasedRelease(from: decoder))
+            case "appStoreVersionSubmissions": self = .appStoreVersionSubmission(try AppStoreVersionSubmission(from: decoder))
+            case "apps": self = .app(try App(from: decoder))
+            case "builds": self = .build(try Build(from: decoder))
+            case "gameCenterAppVersions": self = .gameCenterAppVersion(try GameCenterAppVersion(from: decoder))
+            case "routingAppCoverages": self = .routingAppCoverage(try RoutingAppCoverage(from: decoder))
+            default: self = .unknown(try IAPValue(from: decoder))
+            }
+        }
+    }
+
+    public enum BetaFeedbackCrashSubmissionIncluded: Decodable, Sendable {
+        case betaTester(BetaTester)
+        case build(Build)
+        case unknown(IAPValue)
+
+        public init(from decoder: Decoder) throws {
+            switch try Discriminator(from: decoder).type {
+            case "betaTesters": self = .betaTester(try BetaTester(from: decoder))
+            case "builds": self = .build(try Build(from: decoder))
+            default: self = .unknown(try IAPValue(from: decoder))
+            }
+        }
+    }
+
+    public enum BetaGroupIncluded: Decodable, Sendable {
+        case app(App)
+        case betaRecruitmentCriterion(BetaRecruitmentCriterion)
+        case betaTester(BetaTester)
+        case build(Build)
+        case unknown(IAPValue)
+
+        public init(from decoder: Decoder) throws {
+            switch try Discriminator(from: decoder).type {
+            case "apps": self = .app(try App(from: decoder))
+            case "betaRecruitmentCriteria": self = .betaRecruitmentCriterion(try BetaRecruitmentCriterion(from: decoder))
+            case "betaTesters": self = .betaTester(try BetaTester(from: decoder))
+            case "builds": self = .build(try Build(from: decoder))
+            default: self = .unknown(try IAPValue(from: decoder))
+            }
+        }
+    }
+
+    public enum BetaTesterIncluded: Decodable, Sendable {
+        case app(App)
+        case betaGroup(BetaGroup)
+        case build(Build)
+        case unknown(IAPValue)
+
+        public init(from decoder: Decoder) throws {
+            switch try Discriminator(from: decoder).type {
+            case "apps": self = .app(try App(from: decoder))
+            case "betaGroups": self = .betaGroup(try BetaGroup(from: decoder))
+            case "builds": self = .build(try Build(from: decoder))
+            default: self = .unknown(try IAPValue(from: decoder))
+            }
+        }
+    }
+
+    public enum BuildIncluded: Decodable, Sendable {
+        case appEncryptionDeclaration(AppEncryptionDeclaration)
+        case appStoreVersion(AppStoreVersion)
+        case app(App)
+        case betaAppReviewSubmission(BetaAppReviewSubmission)
+        case betaBuildLocalization(BetaBuildLocalization)
+        case betaGroup(BetaGroup)
+        case betaTester(BetaTester)
+        case buildBetaDetail(BuildBetaDetail)
+        case buildBundle(BuildBundle)
+        case buildIcon(BuildIcon)
+        case buildUpload(BuildUpload)
+        case prereleaseVersion(PrereleaseVersion)
+        case unknown(IAPValue)
+
+        public init(from decoder: Decoder) throws {
+            switch try Discriminator(from: decoder).type {
+            case "appEncryptionDeclarations": self = .appEncryptionDeclaration(try AppEncryptionDeclaration(from: decoder))
+            case "appStoreVersions": self = .appStoreVersion(try AppStoreVersion(from: decoder))
+            case "apps": self = .app(try App(from: decoder))
+            case "betaAppReviewSubmissions": self = .betaAppReviewSubmission(try BetaAppReviewSubmission(from: decoder))
+            case "betaBuildLocalizations": self = .betaBuildLocalization(try BetaBuildLocalization(from: decoder))
+            case "betaGroups": self = .betaGroup(try BetaGroup(from: decoder))
+            case "betaTesters": self = .betaTester(try BetaTester(from: decoder))
+            case "buildBetaDetails": self = .buildBetaDetail(try BuildBetaDetail(from: decoder))
+            case "buildBundles": self = .buildBundle(try BuildBundle(from: decoder))
+            case "buildIcons": self = .buildIcon(try BuildIcon(from: decoder))
+            case "buildUploads": self = .buildUpload(try BuildUpload(from: decoder))
+            case "preReleaseVersions": self = .prereleaseVersion(try PrereleaseVersion(from: decoder))
+            default: self = .unknown(try IAPValue(from: decoder))
+            }
+        }
+    }
+
+    public enum BuildUploadIncluded: Decodable, Sendable {
+        case buildUploadFile(BuildUploadFile)
+        case build(Build)
+        case unknown(IAPValue)
+
+        public init(from decoder: Decoder) throws {
+            switch try Discriminator(from: decoder).type {
+            case "buildUploadFiles": self = .buildUploadFile(try BuildUploadFile(from: decoder))
+            case "builds": self = .build(try Build(from: decoder))
+            default: self = .unknown(try IAPValue(from: decoder))
+            }
+        }
+    }
+
+    public enum CustomerReviewIncluded: Decodable, Sendable {
+        case customerReviewResponseV1(CustomerReviewResponseV1)
+        case territory(Territory)
+        case unknown(IAPValue)
+
+        public init(from decoder: Decoder) throws {
+            switch try Discriminator(from: decoder).type {
+            case "customerReviewResponses": self = .customerReviewResponseV1(try CustomerReviewResponseV1(from: decoder))
+            case "territories": self = .territory(try Territory(from: decoder))
+            default: self = .unknown(try IAPValue(from: decoder))
+            }
+        }
+    }
+
+    public enum EndUserLicenseAgreementIncluded: Decodable, Sendable {
+        case app(App)
+        case territory(Territory)
+        case unknown(IAPValue)
+
+        public init(from decoder: Decoder) throws {
+            switch try Discriminator(from: decoder).type {
+            case "apps": self = .app(try App(from: decoder))
+            case "territories": self = .territory(try Territory(from: decoder))
             default: self = .unknown(try IAPValue(from: decoder))
             }
         }
@@ -1318,6 +3140,38 @@ extension PurchaseModels {
         }
     }
 
+    public enum AppClipDefaultExperienceIncluded: Decodable, Sendable {
+        case appClipAppStoreReviewDetail(AppClipAppStoreReviewDetail)
+        case appClipDefaultExperienceLocalization(AppClipDefaultExperienceLocalization)
+        case appClip(AppClip)
+        case appStoreVersion(AppStoreVersion)
+        case unknown(IAPValue)
+
+        public init(from decoder: Decoder) throws {
+            switch try Discriminator(from: decoder).type {
+            case "appClipAppStoreReviewDetails": self = .appClipAppStoreReviewDetail(try AppClipAppStoreReviewDetail(from: decoder))
+            case "appClipDefaultExperienceLocalizations": self = .appClipDefaultExperienceLocalization(try AppClipDefaultExperienceLocalization(from: decoder))
+            case "appClips": self = .appClip(try AppClip(from: decoder))
+            case "appStoreVersions": self = .appStoreVersion(try AppStoreVersion(from: decoder))
+            default: self = .unknown(try IAPValue(from: decoder))
+            }
+        }
+    }
+
+    public enum GameCenterAppVersionIncluded: Decodable, Sendable {
+        case appStoreVersion(AppStoreVersion)
+        case gameCenterAppVersion(GameCenterAppVersion)
+        case unknown(IAPValue)
+
+        public init(from decoder: Decoder) throws {
+            switch try Discriminator(from: decoder).type {
+            case "appStoreVersions": self = .appStoreVersion(try AppStoreVersion(from: decoder))
+            case "gameCenterAppVersions": self = .gameCenterAppVersion(try GameCenterAppVersion(from: decoder))
+            default: self = .unknown(try IAPValue(from: decoder))
+            }
+        }
+    }
+
     public enum PromotedPurchaseIncluded: Decodable, Sendable {
         case inAppPurchaseV2(InAppPurchaseV2)
         case subscription(Subscription)
@@ -1341,6 +3195,20 @@ extension PurchaseModels {
             switch try Discriminator(from: decoder).type {
             case "retentionMessageVersions": self = .retentionMessageVersion(try RetentionMessageVersion(from: decoder))
             case "subscriptions": self = .subscription(try Subscription(from: decoder))
+            default: self = .unknown(try IAPValue(from: decoder))
+            }
+        }
+    }
+
+    public enum PreReleaseVersionsIncluded: Decodable, Sendable {
+        case app(App)
+        case build(Build)
+        case unknown(IAPValue)
+
+        public init(from decoder: Decoder) throws {
+            switch try Discriminator(from: decoder).type {
+            case "apps": self = .app(try App(from: decoder))
+            case "builds": self = .build(try Build(from: decoder))
             default: self = .unknown(try IAPValue(from: decoder))
             }
         }
@@ -1385,6 +3253,66 @@ extension PurchaseModels {
             switch try Discriminator(from: decoder).type {
             case "retentionOfferPrices": self = .retentionOfferPrice(try RetentionOfferPrice(from: decoder))
             case "subscriptions": self = .subscription(try Subscription(from: decoder))
+            default: self = .unknown(try IAPValue(from: decoder))
+            }
+        }
+    }
+
+    public enum ReviewSubmissionItemIncluded: Decodable, Sendable {
+        case appAssetLibraryImage(AppAssetLibraryImage)
+        case appAssetLibraryVideo(AppAssetLibraryVideo)
+        case appCustomProductPageVersion(AppCustomProductPageVersion)
+        case appEvent(AppEvent)
+        case appStoreVersionExperiment(AppStoreVersionExperiment)
+        case appStoreVersion(AppStoreVersion)
+        case backgroundAssetVersion(BackgroundAssetVersion)
+        case gameCenterAchievementVersionV2(GameCenterAchievementVersionV2)
+        case gameCenterActivityVersion(GameCenterActivityVersion)
+        case gameCenterChallengeVersion(GameCenterChallengeVersion)
+        case gameCenterLeaderboardSetVersionV2(GameCenterLeaderboardSetVersionV2)
+        case gameCenterLeaderboardVersionV2(GameCenterLeaderboardVersionV2)
+        case inAppPurchaseVersion(InAppPurchaseVersion)
+        case retentionMessageVersion(RetentionMessageVersion)
+        case subscriptionGroupVersion(SubscriptionGroupVersion)
+        case subscriptionVersion(SubscriptionVersion)
+        case unknown(IAPValue)
+
+        public init(from decoder: Decoder) throws {
+            switch try Discriminator(from: decoder).type {
+            case "appAssetLibraryImages": self = .appAssetLibraryImage(try AppAssetLibraryImage(from: decoder))
+            case "appAssetLibraryVideos": self = .appAssetLibraryVideo(try AppAssetLibraryVideo(from: decoder))
+            case "appCustomProductPageVersions": self = .appCustomProductPageVersion(try AppCustomProductPageVersion(from: decoder))
+            case "appEvents": self = .appEvent(try AppEvent(from: decoder))
+            case "appStoreVersionExperiments": self = .appStoreVersionExperiment(try AppStoreVersionExperiment(from: decoder))
+            case "appStoreVersions": self = .appStoreVersion(try AppStoreVersion(from: decoder))
+            case "backgroundAssetVersions": self = .backgroundAssetVersion(try BackgroundAssetVersion(from: decoder))
+            case "gameCenterAchievementVersions": self = .gameCenterAchievementVersionV2(try GameCenterAchievementVersionV2(from: decoder))
+            case "gameCenterActivityVersions": self = .gameCenterActivityVersion(try GameCenterActivityVersion(from: decoder))
+            case "gameCenterChallengeVersions": self = .gameCenterChallengeVersion(try GameCenterChallengeVersion(from: decoder))
+            case "gameCenterLeaderboardSetVersions": self = .gameCenterLeaderboardSetVersionV2(try GameCenterLeaderboardSetVersionV2(from: decoder))
+            case "gameCenterLeaderboardVersions": self = .gameCenterLeaderboardVersionV2(try GameCenterLeaderboardVersionV2(from: decoder))
+            case "inAppPurchaseVersions": self = .inAppPurchaseVersion(try InAppPurchaseVersion(from: decoder))
+            case "retentionMessageVersions": self = .retentionMessageVersion(try RetentionMessageVersion(from: decoder))
+            case "subscriptionGroupVersions": self = .subscriptionGroupVersion(try SubscriptionGroupVersion(from: decoder))
+            case "subscriptionVersions": self = .subscriptionVersion(try SubscriptionVersion(from: decoder))
+            default: self = .unknown(try IAPValue(from: decoder))
+            }
+        }
+    }
+
+    public enum ReviewSubmissionIncluded: Decodable, Sendable {
+        case actor(Actor)
+        case appStoreVersion(AppStoreVersion)
+        case app(App)
+        case reviewSubmissionItem(ReviewSubmissionItem)
+        case unknown(IAPValue)
+
+        public init(from decoder: Decoder) throws {
+            switch try Discriminator(from: decoder).type {
+            case "actors": self = .actor(try Actor(from: decoder))
+            case "appStoreVersions": self = .appStoreVersion(try AppStoreVersion(from: decoder))
+            case "apps": self = .app(try App(from: decoder))
+            case "reviewSubmissionItems": self = .reviewSubmissionItem(try ReviewSubmissionItem(from: decoder))
             default: self = .unknown(try IAPValue(from: decoder))
             }
         }
@@ -1542,6 +3470,25 @@ extension PurchaseModels {
         }
     }
 
+    public typealias AccessibilityDeclarationResponse = Response<AccessibilityDeclaration, Identifier>
+    public typealias AccessibilityDeclarationsResponse = Response<[AccessibilityDeclaration], Identifier>
+    public typealias AgeRatingDeclarationResponse = Response<AgeRatingDeclaration, Identifier>
+    public typealias AnalyticsReportInstanceResponse = Response<AnalyticsReportInstance, Identifier>
+    public typealias AnalyticsReportInstanceSegmentsLinkagesResponse = Response<[Identifier], Identifier>
+    public typealias AnalyticsReportInstancesLinkagesResponse = Response<[Identifier], Identifier>
+    public typealias AnalyticsReportInstancesResponse = Response<[AnalyticsReportInstance], Identifier>
+    public typealias AnalyticsReportRequestReportsLinkagesResponse = Response<[Identifier], Identifier>
+    public typealias AnalyticsReportRequestResponse = Response<AnalyticsReportRequest, AnalyticsReport>
+    public typealias AnalyticsReportRequestsResponse = Response<[AnalyticsReportRequest], AnalyticsReport>
+    public typealias AnalyticsReportResponse = Response<AnalyticsReport, Identifier>
+    public typealias AnalyticsReportSegmentResponse = Response<AnalyticsReportSegment, Identifier>
+    public typealias AnalyticsReportSegmentsResponse = Response<[AnalyticsReportSegment], Identifier>
+    public typealias AnalyticsReportsResponse = Response<[AnalyticsReport], Identifier>
+    public typealias AppAccessibilityDeclarationsLinkagesResponse = Response<[Identifier], Identifier>
+    public typealias AppAnalyticsReportRequestsLinkagesResponse = Response<[Identifier], Identifier>
+    public typealias AppAppInfosLinkagesResponse = Response<[Identifier], Identifier>
+    public typealias AppAppStoreVersionExperimentsV2LinkagesResponse = Response<[Identifier], Identifier>
+    public typealias AppAppStoreVersionsLinkagesResponse = Response<[Identifier], Identifier>
     public typealias AppAssetLibraryImagePlacementsLinkagesResponse = Response<[Identifier], Identifier>
     public typealias AppAssetLibraryImageResponse = Response<AppAssetLibraryImage, AppAssetLibraryPlacement>
     public typealias AppAssetLibraryPlacementOrderingRequestResponse = Response<AppAssetLibraryPlacementOrderingRequest, AppAssetLibraryPlacement>
@@ -1551,11 +3498,141 @@ extension PurchaseModels {
     public typealias AppAssetLibraryRefDatumResponse = Response<AppAssetLibraryRefDatum, Identifier>
     public typealias AppAssetLibraryVideoPlacementsLinkagesResponse = Response<[Identifier], Identifier>
     public typealias AppAssetLibraryVideoResponse = Response<AppAssetLibraryVideo, AppAssetLibraryPlacement>
+    public typealias AppBetaAppLocalizationsLinkagesResponse = Response<[Identifier], Identifier>
+    public typealias AppBetaFeedbackCrashSubmissionsLinkagesResponse = Response<[Identifier], Identifier>
+    public typealias AppBetaFeedbackScreenshotSubmissionsLinkagesResponse = Response<[Identifier], Identifier>
+    public typealias AppBetaGroupsLinkagesResponse = Response<[Identifier], Identifier>
+    public typealias AppBuildUploadsLinkagesResponse = Response<[Identifier], Identifier>
+    public typealias AppBuildsLinkagesResponse = Response<[Identifier], Identifier>
+    public typealias AppCategoriesResponse = Response<[AppCategory], AppCategory>
+    public typealias AppCategoriesWithoutIncludesResponse = Response<[AppCategory], Identifier>
+    public typealias AppCategoryResponse = Response<AppCategory, AppCategory>
+    public typealias AppCategorySubcategoriesLinkagesResponse = Response<[Identifier], Identifier>
+    public typealias AppCustomerReviewsLinkagesResponse = Response<[Identifier], Identifier>
     public typealias AppInAppPurchasesLinkagesResponse = Response<[Identifier], Identifier>
     public typealias AppInAppPurchasesV2LinkagesResponse = Response<[Identifier], Identifier>
+    public typealias AppInfoAppInfoLocalizationsLinkagesResponse = Response<[Identifier], Identifier>
+    public typealias AppInfoLocalizationResponse = Response<AppInfoLocalization, AppInfo>
+    public typealias AppInfoLocalizationsResponse = Response<[AppInfoLocalization], AppInfo>
+    public typealias AppInfoResponse = Response<AppInfo, AppInfoIncluded>
+    public typealias AppInfoTerritoryAgeRatingsLinkagesResponse = Response<[Identifier], Identifier>
+    public typealias AppInfosResponse = Response<[AppInfo], AppInfoIncluded>
+    public typealias AppKeywordsResponse = Response<[AppKeyword], Identifier>
+    public typealias AppPreReleaseVersionsLinkagesResponse = Response<[Identifier], Identifier>
+    public typealias AppPreviewResponse = Response<AppPreview, AppPreviewSet>
+    public typealias AppPreviewSetAppPreviewsLinkagesResponse = Response<[Identifier], Identifier>
+    public typealias AppPreviewSetResponse = Response<AppPreviewSet, AppPreviewSetIncluded>
+    public typealias AppPreviewSetsResponse = Response<[AppPreviewSet], AppPreviewSetIncluded>
+    public typealias AppPreviewsResponse = Response<[AppPreview], AppPreviewSet>
     public typealias AppPromotedPurchasesLinkagesResponse = Response<[Identifier], Identifier>
+    public typealias AppResponse = Response<App, AppIncluded>
     public typealias AppRetentionMessagesLinkagesResponse = Response<[Identifier], Identifier>
+    public typealias AppReviewSubmissionsLinkagesResponse = Response<[Identifier], Identifier>
+    public typealias AppScreenshotResponse = Response<AppScreenshot, AppScreenshotSet>
+    public typealias AppScreenshotSetAppScreenshotsLinkagesResponse = Response<[Identifier], Identifier>
+    public typealias AppScreenshotSetResponse = Response<AppScreenshotSet, AppScreenshotSetIncluded>
+    public typealias AppScreenshotSetsResponse = Response<[AppScreenshotSet], AppScreenshotSetIncluded>
+    public typealias AppScreenshotsResponse = Response<[AppScreenshot], AppScreenshotSet>
+    public typealias AppStoreReviewAttachmentResponse = Response<AppStoreReviewAttachment, AppStoreReviewDetail>
+    public typealias AppStoreReviewAttachmentsResponse = Response<[AppStoreReviewAttachment], AppStoreReviewDetail>
+    public typealias AppStoreReviewDetailAppStoreReviewAttachmentsLinkagesResponse = Response<[Identifier], Identifier>
+    public typealias AppStoreReviewDetailResponse = Response<AppStoreReviewDetail, AppStoreReviewDetailIncluded>
+    public typealias AppStoreVersionAppStoreVersionExperimentsLinkagesResponse = Response<[Identifier], Identifier>
+    public typealias AppStoreVersionAppStoreVersionExperimentsV2LinkagesResponse = Response<[Identifier], Identifier>
+    public typealias AppStoreVersionAppStoreVersionLocalizationsLinkagesResponse = Response<[Identifier], Identifier>
+    public typealias AppStoreVersionCustomerReviewsLinkagesResponse = Response<[Identifier], Identifier>
+    public typealias AppStoreVersionExperimentAppStoreVersionExperimentTreatmentsLinkagesResponse = Response<[Identifier], Identifier>
+    public typealias AppStoreVersionExperimentResponse = Response<AppStoreVersionExperiment, AppStoreVersionExperimentIncluded>
+    public typealias AppStoreVersionExperimentTreatmentAppStoreVersionExperimentTreatmentLocalizationsLinkagesResponse = Response<[Identifier], Identifier>
+    public typealias AppStoreVersionExperimentTreatmentLocalizationAppPreviewSetsLinkagesResponse = Response<[Identifier], Identifier>
+    public typealias AppStoreVersionExperimentTreatmentLocalizationAppScreenshotSetsLinkagesResponse = Response<[Identifier], Identifier>
+    public typealias AppStoreVersionExperimentTreatmentLocalizationPlacementsLinkagesResponse = Response<[Identifier], Identifier>
+    public typealias AppStoreVersionExperimentTreatmentLocalizationResponse = Response<AppStoreVersionExperimentTreatmentLocalization, AppStoreVersionExperimentTreatmentLocalizationIncluded>
+    public typealias AppStoreVersionExperimentTreatmentLocalizationsResponse = Response<[AppStoreVersionExperimentTreatmentLocalization], AppStoreVersionExperimentTreatmentLocalizationIncluded>
+    public typealias AppStoreVersionExperimentTreatmentResponse = Response<AppStoreVersionExperimentTreatment, AppStoreVersionExperimentTreatmentIncluded>
+    public typealias AppStoreVersionExperimentTreatmentsResponse = Response<[AppStoreVersionExperimentTreatment], AppStoreVersionExperimentTreatmentIncluded>
+    public typealias AppStoreVersionExperimentV2AppStoreVersionExperimentTreatmentsLinkagesResponse = Response<[Identifier], Identifier>
+    public typealias AppStoreVersionExperimentV2Response = Response<AppStoreVersionExperimentV2, AppStoreVersionExperimentV2Included>
+    public typealias AppStoreVersionExperimentsResponse = Response<[AppStoreVersionExperiment], AppStoreVersionExperimentIncluded>
+    public typealias AppStoreVersionExperimentsV2Response = Response<[AppStoreVersionExperimentV2], AppStoreVersionExperimentV2Included>
+    public typealias AppStoreVersionLocalizationAppPreviewSetsLinkagesResponse = Response<[Identifier], Identifier>
+    public typealias AppStoreVersionLocalizationAppScreenshotSetsLinkagesResponse = Response<[Identifier], Identifier>
+    public typealias AppStoreVersionLocalizationPlacementsLinkagesResponse = Response<[Identifier], Identifier>
+    public typealias AppStoreVersionLocalizationResponse = Response<AppStoreVersionLocalization, AppStoreVersionLocalizationIncluded>
+    public typealias AppStoreVersionLocalizationSearchKeywordsLinkagesResponse = Response<[Identifier], Identifier>
+    public typealias AppStoreVersionLocalizationsResponse = Response<[AppStoreVersionLocalization], AppStoreVersionLocalizationIncluded>
+    public typealias AppStoreVersionPhasedReleaseResponse = Response<AppStoreVersionPhasedRelease, Identifier>
+    public typealias AppStoreVersionPromotionResponse = Response<AppStoreVersionPromotion, Identifier>
+    public typealias AppStoreVersionReleaseRequestResponse = Response<AppStoreVersionReleaseRequest, Identifier>
+    public typealias AppStoreVersionResponse = Response<AppStoreVersion, AppStoreVersionIncluded>
+    public typealias AppStoreVersionsResponse = Response<[AppStoreVersion], AppStoreVersionIncluded>
     public typealias AppSubscriptionGroupsLinkagesResponse = Response<[Identifier], Identifier>
+    public typealias AppsBetaTesterUsagesV1MetricResponse = Response<[AppsBetaTesterUsagesV1MetricMetric], BetaTester>
+    public typealias AppsResponse = Response<[App], AppIncluded>
+    public typealias AppsWithoutIncludesResponse = Response<[App], Identifier>
+    public typealias BetaAppClipInvocationLocalizationResponse = Response<BetaAppClipInvocationLocalization, Identifier>
+    public typealias BetaAppClipInvocationResponse = Response<BetaAppClipInvocation, BetaAppClipInvocationLocalization>
+    public typealias BetaAppClipInvocationsResponse = Response<[BetaAppClipInvocation], BetaAppClipInvocationLocalization>
+    public typealias BetaAppLocalizationResponse = Response<BetaAppLocalization, App>
+    public typealias BetaAppLocalizationsResponse = Response<[BetaAppLocalization], App>
+    public typealias BetaAppLocalizationsWithoutIncludesResponse = Response<[BetaAppLocalization], Identifier>
+    public typealias BetaAppReviewDetailResponse = Response<BetaAppReviewDetail, App>
+    public typealias BetaAppReviewDetailsResponse = Response<[BetaAppReviewDetail], App>
+    public typealias BetaAppReviewSubmissionResponse = Response<BetaAppReviewSubmission, Build>
+    public typealias BetaAppReviewSubmissionsResponse = Response<[BetaAppReviewSubmission], Build>
+    public typealias BetaBuildLocalizationResponse = Response<BetaBuildLocalization, Build>
+    public typealias BetaBuildLocalizationsResponse = Response<[BetaBuildLocalization], Build>
+    public typealias BetaBuildLocalizationsWithoutIncludesResponse = Response<[BetaBuildLocalization], Identifier>
+    public typealias BetaBuildUsagesV1MetricResponse = Response<[BetaBuildUsagesV1MetricMetric], Identifier>
+    public typealias BetaCrashLogResponse = Response<BetaCrashLog, Identifier>
+    public typealias BetaFeedbackCrashSubmissionResponse = Response<BetaFeedbackCrashSubmission, BetaFeedbackCrashSubmissionIncluded>
+    public typealias BetaFeedbackCrashSubmissionsResponse = Response<[BetaFeedbackCrashSubmission], BetaFeedbackCrashSubmissionIncluded>
+    public typealias BetaFeedbackScreenshotSubmissionResponse = Response<BetaFeedbackScreenshotSubmission, BetaFeedbackCrashSubmissionIncluded>
+    public typealias BetaFeedbackScreenshotSubmissionsResponse = Response<[BetaFeedbackScreenshotSubmission], BetaFeedbackCrashSubmissionIncluded>
+    public typealias BetaGroupBetaTestersLinkagesResponse = Response<[Identifier], Identifier>
+    public typealias BetaGroupBuildsLinkagesResponse = Response<[Identifier], Identifier>
+    public typealias BetaGroupResponse = Response<BetaGroup, BetaGroupIncluded>
+    public typealias BetaGroupsResponse = Response<[BetaGroup], BetaGroupIncluded>
+    public typealias BetaGroupsWithoutIncludesResponse = Response<[BetaGroup], Identifier>
+    public typealias BetaLicenseAgreementResponse = Response<BetaLicenseAgreement, App>
+    public typealias BetaLicenseAgreementsResponse = Response<[BetaLicenseAgreement], App>
+    public typealias BetaPublicLinkUsagesV1MetricResponse = Response<[BetaPublicLinkUsagesV1MetricMetric], Identifier>
+    public typealias BetaRecruitmentCriterionOptionsResponse = Response<[BetaRecruitmentCriterionOption], Identifier>
+    public typealias BetaRecruitmentCriterionResponse = Response<BetaRecruitmentCriterion, Identifier>
+    public typealias BetaTesterAppsLinkagesResponse = Response<[Identifier], Identifier>
+    public typealias BetaTesterBetaGroupsLinkagesResponse = Response<[Identifier], Identifier>
+    public typealias BetaTesterBuildsLinkagesResponse = Response<[Identifier], Identifier>
+    public typealias BetaTesterInvitationResponse = Response<BetaTesterInvitation, Identifier>
+    public typealias BetaTesterResponse = Response<BetaTester, BetaTesterIncluded>
+    public typealias BetaTesterUsagesV1MetricResponse = Response<[BetaTesterUsagesV1MetricMetric], Identifier>
+    public typealias BetaTestersResponse = Response<[BetaTester], BetaTesterIncluded>
+    public typealias BetaTestersWithoutIncludesResponse = Response<[BetaTester], Identifier>
+    public typealias BuildBetaBuildLocalizationsLinkagesResponse = Response<[Identifier], Identifier>
+    public typealias BuildBetaDetailResponse = Response<BuildBetaDetail, Build>
+    public typealias BuildBetaDetailsResponse = Response<[BuildBetaDetail], Build>
+    public typealias BuildBetaNotificationResponse = Response<BuildBetaNotification, Identifier>
+    public typealias BuildBundleBetaAppClipInvocationsLinkagesResponse = Response<[Identifier], Identifier>
+    public typealias BuildBundleBuildBundleFileSizesLinkagesResponse = Response<[Identifier], Identifier>
+    public typealias BuildBundleFileSizesResponse = Response<[BuildBundleFileSize], Identifier>
+    public typealias BuildDiagnosticSignaturesLinkagesResponse = Response<[Identifier], Identifier>
+    public typealias BuildIconsLinkagesResponse = Response<[Identifier], Identifier>
+    public typealias BuildIconsWithoutIncludesResponse = Response<[BuildIcon], Identifier>
+    public typealias BuildIndividualTestersLinkagesResponse = Response<[Identifier], Identifier>
+    public typealias BuildResponse = Response<Build, BuildIncluded>
+    public typealias BuildUploadBuildUploadFilesLinkagesResponse = Response<[Identifier], Identifier>
+    public typealias BuildUploadFileResponse = Response<BuildUploadFile, Identifier>
+    public typealias BuildUploadFilesResponse = Response<[BuildUploadFile], Identifier>
+    public typealias BuildUploadResponse = Response<BuildUpload, BuildUploadIncluded>
+    public typealias BuildUploadsResponse = Response<[BuildUpload], BuildUploadIncluded>
+    public typealias BuildsResponse = Response<[Build], BuildIncluded>
+    public typealias BuildsWithoutIncludesResponse = Response<[Build], Identifier>
+    public typealias CustomerReviewResponse = Response<CustomerReview, CustomerReviewIncluded>
+    public typealias CustomerReviewResponseV1Response = Response<CustomerReviewResponseV1, CustomerReview>
+    public typealias CustomerReviewSummarizationsResponse = Response<[CustomerReviewSummarization], Territory>
+    public typealias CustomerReviewsResponse = Response<[CustomerReview], CustomerReviewIncluded>
+    public typealias DiagnosticSignaturesResponse = Response<[DiagnosticSignature], Identifier>
+    public typealias EndUserLicenseAgreementResponse = Response<EndUserLicenseAgreement, EndUserLicenseAgreementIncluded>
+    public typealias EndUserLicenseAgreementTerritoriesLinkagesResponse = Response<[Identifier], Identifier>
     public typealias InAppPurchaseAppStoreReviewScreenshotResponse = Response<InAppPurchaseAppStoreReviewScreenshot, InAppPurchaseV2>
     public typealias InAppPurchaseAvailabilityAvailableTerritoriesLinkagesResponse = Response<[Identifier], Identifier>
     public typealias InAppPurchaseAvailabilityResponse = Response<InAppPurchaseAvailability, Territory>
@@ -1598,10 +3675,72 @@ extension PurchaseModels {
     public typealias InAppPurchaseVersionsResponse = Response<[InAppPurchaseVersion], InAppPurchaseVersionIncluded>
     public typealias InAppPurchasesResponse = Response<[InAppPurchase], App>
     public typealias InAppPurchasesV2Response = Response<[InAppPurchaseV2], InAppPurchaseV2Included>
+    public typealias OptionalAgeRatingDeclarationResponse = Response<AgeRatingDeclaration?, Identifier>
+    public typealias OptionalAlternativeDistributionPackageResponse = Response<AlternativeDistributionPackage?, AlternativeDistributionPackageVersion>
     public typealias OptionalAppAssetLibraryLinkageResponse = Response<Identifier?, Identifier>
     public typealias OptionalAppAssetLibraryPlacementResponse = Response<AppAssetLibraryPlacement?, AppAssetLibraryPlacementIncluded>
     public typealias OptionalAppAssetLibraryResponse = Response<AppAssetLibrary?, Identifier>
+    public typealias OptionalAppBetaAppReviewDetailLinkageResponse = Response<Identifier?, Identifier>
+    public typealias OptionalAppBetaLicenseAgreementLinkageResponse = Response<Identifier?, Identifier>
+    public typealias OptionalAppCategoryParentLinkageResponse = Response<Identifier?, Identifier>
+    public typealias OptionalAppCategoryResponse = Response<AppCategory?, AppCategory>
+    public typealias OptionalAppCategoryWithoutIncludesResponse = Response<AppCategory?, Identifier>
+    public typealias OptionalAppClipDefaultExperienceResponse = Response<AppClipDefaultExperience?, AppClipDefaultExperienceIncluded>
+    public typealias OptionalAppClipDomainStatusResponse = Response<AppClipDomainStatus?, Identifier>
+    public typealias OptionalAppEncryptionDeclarationWithoutIncludesResponse = Response<AppEncryptionDeclaration?, Identifier>
+    public typealias OptionalAppEndUserLicenseAgreementLinkageResponse = Response<Identifier?, Identifier>
+    public typealias OptionalAppInfoAgeRatingDeclarationLinkageResponse = Response<Identifier?, Identifier>
+    public typealias OptionalAppInfoPrimaryCategoryLinkageResponse = Response<Identifier?, Identifier>
+    public typealias OptionalAppInfoPrimarySubcategoryOneLinkageResponse = Response<Identifier?, Identifier>
+    public typealias OptionalAppInfoPrimarySubcategoryTwoLinkageResponse = Response<Identifier?, Identifier>
+    public typealias OptionalAppInfoSecondaryCategoryLinkageResponse = Response<Identifier?, Identifier>
+    public typealias OptionalAppInfoSecondarySubcategoryOneLinkageResponse = Response<Identifier?, Identifier>
+    public typealias OptionalAppInfoSecondarySubcategoryTwoLinkageResponse = Response<Identifier?, Identifier>
+    public typealias OptionalAppStoreReviewDetailResponse = Response<AppStoreReviewDetail?, AppStoreReviewDetailIncluded>
+    public typealias OptionalAppStoreVersionAlternativeDistributionPackageLinkageResponse = Response<Identifier?, Identifier>
+    public typealias OptionalAppStoreVersionAppClipDefaultExperienceLinkageResponse = Response<Identifier?, Identifier>
+    public typealias OptionalAppStoreVersionAppStoreReviewDetailLinkageResponse = Response<Identifier?, Identifier>
+    public typealias OptionalAppStoreVersionAppStoreVersionPhasedReleaseLinkageResponse = Response<Identifier?, Identifier>
+    public typealias OptionalAppStoreVersionAppStoreVersionSubmissionLinkageResponse = Response<Identifier?, Identifier>
+    public typealias OptionalAppStoreVersionBuildLinkageResponse = Response<Identifier?, Identifier>
+    public typealias OptionalAppStoreVersionGameCenterAppVersionLinkageResponse = Response<Identifier?, Identifier>
+    public typealias OptionalAppStoreVersionPhasedReleaseWithoutIncludesResponse = Response<AppStoreVersionPhasedRelease?, Identifier>
+    public typealias OptionalAppStoreVersionResponse = Response<AppStoreVersion?, AppStoreVersionIncluded>
+    public typealias OptionalAppStoreVersionRoutingAppCoverageLinkageResponse = Response<Identifier?, Identifier>
+    public typealias OptionalAppStoreVersionSubmissionResponse = Response<AppStoreVersionSubmission?, AppStoreVersion>
     public typealias OptionalAppSubscriptionGracePeriodLinkageResponse = Response<Identifier?, Identifier>
+    public typealias OptionalAppWithoutIncludesResponse = Response<App?, Identifier>
+    public typealias OptionalBetaAppLocalizationAppLinkageResponse = Response<Identifier?, Identifier>
+    public typealias OptionalBetaAppReviewDetailAppLinkageResponse = Response<Identifier?, Identifier>
+    public typealias OptionalBetaAppReviewDetailWithoutIncludesResponse = Response<BetaAppReviewDetail?, Identifier>
+    public typealias OptionalBetaAppReviewSubmissionBuildLinkageResponse = Response<Identifier?, Identifier>
+    public typealias OptionalBetaAppReviewSubmissionWithoutIncludesResponse = Response<BetaAppReviewSubmission?, Identifier>
+    public typealias OptionalBetaBuildLocalizationBuildLinkageResponse = Response<Identifier?, Identifier>
+    public typealias OptionalBetaCrashLogResponse = Response<BetaCrashLog?, Identifier>
+    public typealias OptionalBetaFeedbackCrashSubmissionCrashLogLinkageResponse = Response<Identifier?, Identifier>
+    public typealias OptionalBetaGroupAppLinkageResponse = Response<Identifier?, Identifier>
+    public typealias OptionalBetaGroupBetaRecruitmentCriteriaLinkageResponse = Response<Identifier?, Identifier>
+    public typealias OptionalBetaGroupBetaRecruitmentCriterionCompatibleBuildCheckLinkageResponse = Response<Identifier?, Identifier>
+    public typealias OptionalBetaLicenseAgreementAppLinkageResponse = Response<Identifier?, Identifier>
+    public typealias OptionalBetaLicenseAgreementWithoutIncludesResponse = Response<BetaLicenseAgreement?, Identifier>
+    public typealias OptionalBetaRecruitmentCriterionCompatibleBuildCheckResponse = Response<BetaRecruitmentCriterionCompatibleBuildCheck?, Identifier>
+    public typealias OptionalBetaRecruitmentCriterionResponse = Response<BetaRecruitmentCriterion?, Identifier>
+    public typealias OptionalBuildAppEncryptionDeclarationLinkageResponse = Response<Identifier?, Identifier>
+    public typealias OptionalBuildAppLinkageResponse = Response<Identifier?, Identifier>
+    public typealias OptionalBuildAppStoreVersionLinkageResponse = Response<Identifier?, Identifier>
+    public typealias OptionalBuildBetaAppReviewSubmissionLinkageResponse = Response<Identifier?, Identifier>
+    public typealias OptionalBuildBetaDetailBuildLinkageResponse = Response<Identifier?, Identifier>
+    public typealias OptionalBuildBetaDetailResponse = Response<BuildBetaDetail?, Build>
+    public typealias OptionalBuildBuildBetaDetailLinkageResponse = Response<Identifier?, Identifier>
+    public typealias OptionalBuildBundleAppClipDomainCacheStatusLinkageResponse = Response<Identifier?, Identifier>
+    public typealias OptionalBuildBundleAppClipDomainDebugStatusLinkageResponse = Response<Identifier?, Identifier>
+    public typealias OptionalBuildPreReleaseVersionLinkageResponse = Response<Identifier?, Identifier>
+    public typealias OptionalBuildResponse = Response<Build?, BuildIncluded>
+    public typealias OptionalBuildWithoutIncludesResponse = Response<Build?, Identifier>
+    public typealias OptionalCustomerReviewResponseLinkageResponse = Response<Identifier?, Identifier>
+    public typealias OptionalCustomerReviewResponseV1Response = Response<CustomerReviewResponseV1?, CustomerReview>
+    public typealias OptionalEndUserLicenseAgreementWithoutIncludesResponse = Response<EndUserLicenseAgreement?, Identifier>
+    public typealias OptionalGameCenterAppVersionResponse = Response<GameCenterAppVersion?, GameCenterAppVersionIncluded>
     public typealias OptionalInAppPurchaseAppStoreReviewScreenshotResponse = Response<InAppPurchaseAppStoreReviewScreenshot?, InAppPurchaseV2>
     public typealias OptionalInAppPurchaseAvailabilityResponse = Response<InAppPurchaseAvailability?, Territory>
     public typealias OptionalInAppPurchaseContentResponse = Response<InAppPurchaseContent?, InAppPurchaseV2>
@@ -1614,9 +3753,12 @@ extension PurchaseModels {
     public typealias OptionalInAppPurchaseV2InAppPurchaseAvailabilityLinkageResponse = Response<Identifier?, Identifier>
     public typealias OptionalInAppPurchaseV2PromotedPurchaseLinkageResponse = Response<Identifier?, Identifier>
     public typealias OptionalInAppPurchaseVersionImageLinkageResponse = Response<Identifier?, Identifier>
+    public typealias OptionalPrereleaseVersionAppLinkageResponse = Response<Identifier?, Identifier>
+    public typealias OptionalPrereleaseVersionWithoutIncludesResponse = Response<PrereleaseVersion?, Identifier>
     public typealias OptionalPromotedPurchaseResponse = Response<PromotedPurchase?, PromotedPurchaseIncluded>
     public typealias OptionalRetentionMessageResponse = Response<RetentionMessage?, RetentionMessageIncluded>
     public typealias OptionalRetentionMessageVersionPlacementLinkageResponse = Response<Identifier?, Identifier>
+    public typealias OptionalRoutingAppCoverageResponse = Response<RoutingAppCoverage?, AppStoreVersion>
     public typealias OptionalSubscriptionAppStoreReviewScreenshotLinkageResponse = Response<Identifier?, Identifier>
     public typealias OptionalSubscriptionAppStoreReviewScreenshotResponse = Response<SubscriptionAppStoreReviewScreenshot?, Subscription>
     public typealias OptionalSubscriptionAvailabilityResponse = Response<SubscriptionAvailability?, Territory>
@@ -1627,6 +3769,10 @@ extension PurchaseModels {
     public typealias OptionalSubscriptionSubscriptionAvailabilityLinkageResponse = Response<Identifier?, Identifier>
     public typealias OptionalSubscriptionVersionImageLinkageResponse = Response<Identifier?, Identifier>
     public typealias OptionalTerritoryResponse = Response<Territory?, Identifier>
+    public typealias PreReleaseVersionsResponse = Response<[PrereleaseVersion], PreReleaseVersionsIncluded>
+    public typealias PreReleaseVersionsWithoutIncludesResponse = Response<[PrereleaseVersion], Identifier>
+    public typealias PrereleaseVersionBuildsLinkagesResponse = Response<[Identifier], Identifier>
+    public typealias PrereleaseVersionResponse = Response<PrereleaseVersion, PreReleaseVersionsIncluded>
     public typealias PromotedPurchaseResponse = Response<PromotedPurchase, PromotedPurchaseIncluded>
     public typealias PromotedPurchasesResponse = Response<[PromotedPurchase], PromotedPurchaseIncluded>
     public typealias RetentionMessageLocalizationResponse = Response<RetentionMessageLocalization, RetentionMessageVersion>
@@ -1642,6 +3788,12 @@ extension PurchaseModels {
     public typealias RetentionOfferPricesResponse = Response<[RetentionOfferPrice], RetentionOfferPricesIncluded>
     public typealias RetentionOfferResponse = Response<RetentionOffer, RetentionOfferIncluded>
     public typealias RetentionOffersResponse = Response<[RetentionOffer], RetentionOfferIncluded>
+    public typealias ReviewSubmissionItemResponse = Response<ReviewSubmissionItem, ReviewSubmissionItemIncluded>
+    public typealias ReviewSubmissionItemsLinkagesResponse = Response<[Identifier], Identifier>
+    public typealias ReviewSubmissionItemsResponse = Response<[ReviewSubmissionItem], ReviewSubmissionItemIncluded>
+    public typealias ReviewSubmissionResponse = Response<ReviewSubmission, ReviewSubmissionIncluded>
+    public typealias ReviewSubmissionsResponse = Response<[ReviewSubmission], ReviewSubmissionIncluded>
+    public typealias RoutingAppCoverageResponse = Response<RoutingAppCoverage, AppStoreVersion>
     public typealias SandboxTesterV2Response = Response<SandboxTesterV2, Identifier>
     public typealias SandboxTestersClearPurchaseHistoryRequestV2Response = Response<SandboxTestersClearPurchaseHistoryRequestV2, Identifier>
     public typealias SandboxTestersV2Response = Response<[SandboxTesterV2], Identifier>
@@ -1718,6 +3870,8 @@ extension PurchaseModels {
     public typealias SubscriptionWinBackOffersLinkagesResponse = Response<[Identifier], Identifier>
     public typealias SubscriptionsResponse = Response<[Subscription], SubscriptionIncluded>
     public typealias TerritoriesResponse = Response<[Territory], Identifier>
+    public typealias TerritoriesWithoutIncludesResponse = Response<[Territory], Identifier>
+    public typealias TerritoryAgeRatingsResponse = Response<[TerritoryAgeRating], Territory>
     public typealias WinBackOfferPricesLinkagesResponse = Response<[Identifier], Identifier>
     public typealias WinBackOfferPricesResponse = Response<[WinBackOfferPrice], RetentionOfferPricesIncluded>
     public typealias WinBackOfferResponse = Response<WinBackOffer, WinBackOfferPrice>

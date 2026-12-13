@@ -38,7 +38,7 @@ public struct AppStoreClient: Sendable {
     typealias Sleep = @Sendable (TimeInterval) async throws -> Void
     private let token: TokenProvider
     private let signer: AppStoreTokenProvider?
-    private let transport: Transport
+    let transport: Transport
     private let retryPolicy: AppStoreRetryPolicy
     private let sleep: Sleep
     private let quota = RateLimitState()

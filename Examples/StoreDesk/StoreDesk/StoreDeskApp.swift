@@ -296,6 +296,19 @@ private struct CatalogView: View {
                 }
                 .padding(.vertical, 12)
             }
+            Section("Publishing") {
+                management(.metadata, "text.book.closed")
+                management(.versions, "shippingbox")
+                management(.builds, "hammer")
+                management(.groups, "person.3")
+                management(.reviews, "star.bubble")
+            }
+            Section("Reports") {
+                management(.requests, "chart.bar")
+                NavigationLink {
+                    VendorReportsView(api: account.client.management)
+                } label: { Label("Sales and finance", systemImage: "banknote") }
+            }
             Section("Catalog") {
                 NavigationLink {
                     ProductsView(client: account.client, app: app)
@@ -315,6 +328,13 @@ private struct CatalogView: View {
             }
         }
         .navigationTitle("Catalog")
+    }
+
+    private func management(_ area: StoreArea, _ icon: String) -> some View {
+        NavigationLink {
+            ManagementView(api: account.client.management, area: area, id: app.id,
+                           context: account.name + " · " + app.bundleID)
+        } label: { Label(area.rawValue, systemImage: icon) }
     }
 
     private func row(_ title: String, _ detail: String, _ symbol: String) -> some View {

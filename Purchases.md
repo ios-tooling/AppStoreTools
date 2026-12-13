@@ -1,4 +1,4 @@
-# Purchase coverage for Apple OpenAPI 4.6.1
+# Purchases coverage for Apple OpenAPI 4.6.1
 
 296 operations, including 9 deprecated operations. Call these methods on `client.inAppPurchases`. For JSON responses, use the same method on `client.inAppPurchases.typed` for typed data and relationships.
 
