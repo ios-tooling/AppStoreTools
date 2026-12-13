@@ -11,16 +11,21 @@ StoreDesk is a SwiftUI client for managing a real App Store Connect catalog. It 
 | Credential | Platforms | What to enter |
 | --- | --- | --- |
 | Short-lived JWT | iOS, macOS | A raw App Store Connect API token without the Bearer prefix. Reconnect when it expires. |
-| Team API key | macOS | Key ID, issuer ID and a user-selected .p8 file. |
-| Individual API key | macOS | Key ID and a user-selected .p8 file. |
+| Team API key | iOS, macOS | Key ID, issuer ID and a user-selected .p8 file. |
+| Individual API key | iOS, macOS | Key ID and a user-selected .p8 file. |
 
-Use the account menu to connect another account, switch accounts or disconnect. Accounts are separate in each window. Pasted JWTs stay in memory and leave any saved connection unchanged. Only use a private key on a trusted Mac. Keep keys out of source code and app bundles.
+Use the account menu to switch teams, add a connection or disconnect. Pasted JWTs stay in memory until you disconnect or close the window. They cannot renew themselves. On a trusted device, use a team or individual key for automatic renewal. Never include keys in source code or an app bundle.
 
-On macOS, after StoreDesk successfully lists your apps, it saves the .p8 private key, key ID, team issuer ID (if applicable) and account label in this Mac’s Keychain. Each successful key connection replaces the previous saved connection. New windows and app launches try to reopen that account. StoreDesk signs fresh JWTs as needed, even after the original token expires.
+After a successful app listing, StoreDesk saves each imported signing key and its account details in a separate, non-synchronizing Keychain entry. Windows restore saved accounts and select the last key account when possible. Earlier macOS signing-key entries are recognized. Old JWT-only entries are ignored. Disconnect deletes the selected key from Keychain. Close other windows if you also want to end their in-memory sessions.
 
-**Upgrading from a version that saved only a JWT?** Connect once with your .p8 file to enable automatic sign-in. StoreDesk discards old JWT-only entries on launch.
+The sidebar reports the last app-list connection result. Refresh after a network failure. If a key is revoked, disconnect and import a replacement. **Connection and permissions** checks seven app-specific reads. A denied read is distinct from an authentication failure. These checks cannot determine a key’s exact role or write permissions.
 
-Disconnecting the saved account removes its key from Keychain. StoreDesk also removes invalid or rejected credentials during restore, but keeps the saved connection if a network error interrupts sign-in.
+## Publishing and reporting
+
+- **App information** edits localized names. **Versions and releases** creates versions, attaches a build by its resource ID, changes release notes and requests release of an approved version awaiting developer release.
+- **TestFlight groups** creates groups and manages testers. Adding a tester to a group may send a real invitation. **Customer reviews** shows ratings, review text and responses, with controls to publish or delete a response.
+- **Analytics requests** creates a snapshot or opens an existing request. Browse reports, instances and segments to download files. Processing is asynchronous. **Sales and finance** downloads compressed vendor-wide reports. These files may contain sensitive information about multiple apps.
+- **Bulk purchases** exports JSON or CSV. Edit the file, import it, compare it with Apple and review each proposed change. See [file format and recovery](../../Bulk.md).
 
 ## Explore the catalog
 

@@ -263,11 +263,11 @@ private struct StoreAction: View {
             .confirmationDialog(title, isPresented: $confirm, titleVisibility: .visible) {
                 Button(title) {
                     let lock = activity
-                    guard !lock.savingSubscription else { return }
-                    lock.savingSubscription = true
+                    guard !lock.savingChanges else { return }
+                    lock.savingChanges = true
                     result = "Saving…"
                     Task {
-                        defer { lock.savingSubscription = false }
+                        defer { lock.savingChanges = false }
                         do {
                             try await action(values)
                             values = fields.map { _ in "" }

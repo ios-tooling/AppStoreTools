@@ -390,11 +390,11 @@ private struct ChangeButton: View {
         Button(title) { confirming = true }
             .confirmationDialog(title, isPresented: $confirming, titleVisibility: .visible) {
                 Button(title) {
-                    guard !catalog.savingSubscription else { return }
+                    guard !catalog.savingChanges else { return }
                     let window = catalog
-                    window.savingSubscription = true
+                    window.savingChanges = true
                     Task {
-                        defer { window.savingSubscription = false }
+                        defer { window.savingChanges = false }
                         await activity.run(write: true, action)
                     }
                 }

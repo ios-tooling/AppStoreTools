@@ -152,3 +152,79 @@ private actor ProductServer {
         #expect(commit["data"]?["attributes"]?["uploaded"] == .bool(true))
     }
 }
+
+extension ProductWorkflowTests {
+    @Test func fileRoundTripsAndRejectsInvalidData() throws {
+        let record = PurchaseRecord(productID: "com.example.gold", name: "=Coins, \"Gold\"\r\n🔑", type: .consumable,
+            price: 9.99, baseTerritory: "USA", territories: ["USA","CAN"], availableInNewTerritories: false,
+            localizations: [.init(locale: "fr-FR", name: "Pièces", description: "Avec, virgule\net retour")])
+        for kind in PurchaseFile.allCases {
+            let encoded = try kind.encode([record])
+            let decoded = try kind.decode(encoded)
+            #expect(decoded == [record])
+            #expect(throws: PurchaseBatchError.invalidProduct(record.productID)) { try kind.encode([record, record]) }
+            var invalid = record
+            invalid.territories = []
+            #expect(throws: PurchaseBatchError.invalidProduct(record.productID)) { try kind.encode([invalid]) }
+        }
+        let csv = try PurchaseFile.csv.encode([record])
+        #expect(String(decoding: csv, as: UTF8.self).contains("'=Coins"))
+        #expect(throws: PurchaseBatchError.invalidFile) { try PurchaseFile.csv.decode(csv + Data("\"unfinished".utf8)) }
+    }
+
+    @Test func exportCompareAndSkipUnchanged() async throws {
+        let server = ProductServer([list, localizations, none, none, list, localizations, none, none])
+        let exported = try await server.catalog.export(for: app)
+        #expect(exported.records.first?.localizations?.first?.name == "Gold")
+        let plan = try await server.catalog.preview(exported.records, for: app)
+        #expect(plan.changes.isEmpty)
+        try await plan.apply()
+        #expect(await server.writes.isEmpty)
+        #expect(await server.replies.isEmpty)
+    }
+
+    @Test func batchConflictsBlockWrites() async throws {
+        let server = ProductServer([list, localizations, none, none, list, empty, none, none])
+        let record = PurchaseRecord(productID: "com.example.gold", name: "New", type: .consumable)
+        let plan = try await server.catalog.preview([record], for: app)
+        #expect(plan.changes.first?.details == ["Rename Gold → New"])
+        await #expect(throws: PurchaseBatchError.stale(record.productID)) { try await plan.apply() }
+        #expect(await server.writes.isEmpty)
+    }
+
+    @Test func batchResumeAfterCreationAndInterruptedLocalization() async throws {
+        let server = ProductServer([empty, empty, product, empty, nil, list, empty, none, none,
+                                    list, empty, none, none, empty, #"{"data":\#(localized)}"#])
+        let record = PurchaseRecord(productID: "com.example.gold", name: "Gold", type: .consumable,
+                                    localizations: [.init(locale: "en-US", name: "Gold")])
+        let plan = try await server.catalog.preview([record], for: app)
+        #expect(await server.writes.isEmpty)
+        await #expect(throws: URLError(.timedOut)) { try await plan.apply() }
+        let resumed = try await server.catalog.preview([record], for: app)
+        #expect(resumed.changes.count == 1)
+        #expect(resumed.changes.first?.current?.name == "Gold")
+        let tracker = BatchTracker()
+        try await resumed.apply { await tracker.append($0.completed) }
+        #expect(await tracker.counts == [0,1])
+        #expect(await server.writes == ["/v2/inAppPurchases", "/v1/inAppPurchaseLocalizations", "/v1/inAppPurchaseLocalizations"])
+        #expect(await server.replies.isEmpty)
+    }
+
+    @Test func batchPriceAndAvailability() async throws {
+        let server = ProductServer([list, empty, none, none, list, empty, none, none,
+                                    points, none, none, none, none])
+        let record = PurchaseRecord(productID: "com.example.gold", name: "Gold", type: .consumable,
+            price: 9.99, baseTerritory: "USA", territories: ["USA","CAN"], availableInNewTerritories: false)
+        let plan = try await server.catalog.preview([record], for: app)
+        #expect(plan.changes.first?.details.contains("Add CAN, USA") == true)
+        #expect(await server.writes.isEmpty)
+        try await plan.apply()
+        #expect(await server.writes == ["/v1/inAppPurchasePriceSchedules", "/v1/inAppPurchaseAvailabilities"])
+        #expect(await server.replies.isEmpty)
+    }
+}
+
+private actor BatchTracker {
+    var counts = [Int]()
+    func append(_ count: Int) { counts.append(count) }
+}

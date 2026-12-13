@@ -89,9 +89,9 @@ private struct Account: Identifiable {
     }
 }
 
-// A subscription change runs inline, so lock the window's selection until the write finishes.
+// Keep account selection stable during inline writes.
 @MainActor @Observable final class CatalogActivity {
-    var savingSubscription = false
+    var savingChanges = false
 }
 
 private struct WorkspaceView: View {
@@ -133,7 +133,7 @@ private struct WorkspaceView: View {
                                 Button("Disconnect", systemImage: "rectangle.portrait.and.arrow.right", role: .destructive) {
                                     accounts.removeAll { $0.id == account.id }
                                     select(accounts.first)
-                                        Task { await forget(account.id) }
+                                    Task { await forget(account.id) }
                                 }
                             } label: {
                                 Label(account.name, systemImage: "person.crop.circle.fill")
@@ -177,6 +177,7 @@ private struct WorkspaceView: View {
                         }
                         .disabled(refreshing)
                     }
+                    .disabled(activity.savingChanges)
                 } detail: {
                     if let app = account.apps.first(where: { $0.id == appID }) {
                         NavigationStack {
@@ -188,15 +189,14 @@ private struct WorkspaceView: View {
                                                description: Text("Select an app to manage its catalog."))
                     }
                 }
-                .disabled(activity.savingSubscription)
                 .environment(activity)
             } else {
-                    if restoring {
-                        ProgressView("Checking for a saved connection…")
-                            .task { await restore() }
-                    } else {
-                        ConnectView(onConnect: add, restoreProblem: problem)
-                    }
+                if restoring {
+                    ProgressView("Checking for a saved connection…")
+                        .task { await restore() }
+                } else {
+                    ConnectView(onConnect: add, restoreProblem: problem)
+                }
             }
         }
         .sheet(isPresented: $adding) {
@@ -310,6 +310,11 @@ private struct CatalogView: View {
                 } label: { Label("Sales and finance", systemImage: "banknote") }
             }
             Section("Catalog") {
+                NavigationLink {
+                    BatchView(catalog: account.client.purchases, app: app, account: account.name)
+                } label: {
+                    row("Bulk purchases", "Import, compare and export JSON or CSV", "square.and.arrow.down")
+                }
                 NavigationLink {
                     ProductsView(client: account.client, app: app)
                 } label: {
@@ -486,22 +491,22 @@ private struct ConnectView: View {
         busy = true
         defer { busy = false }
         do {
-                if credential != .token {
-                    let session = SavedSession(id: UUID(), name: name.trimmed, keyID: keyID.trimmed,
-                                               issuerID: credential == .team ? issuer.trimmed : nil, privateKeyPEM: keyPEM)
-                    var account = try Account(session: session)
-                    account.apps = try await account.client.apps().sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
-                    token = ""
-                    keyPEM = ""
-                    var warning: String?
-                    do {
-                        try await SessionKeychain.shared.save(session)
-                    } catch {
-                        warning = "Connected, but couldn’t save this private key in Keychain."
-                    }
-                    onConnect(account, warning)
-                    return
+            if credential != .token {
+                let session = SavedSession(id: UUID(), name: name.trimmed, keyID: keyID.trimmed,
+                                           issuerID: credential == .team ? issuer.trimmed : nil, privateKeyPEM: keyPEM)
+                var account = try Account(session: session)
+                account.apps = try await account.client.apps().sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
+                token = ""
+                keyPEM = ""
+                var warning: String?
+                do {
+                    try await SessionKeychain.shared.save(session)
+                } catch {
+                    warning = "Connected, but couldn’t save this private key in Keychain."
                 }
+                onConnect(account, warning)
+                return
+            }
             let jwt = token.trimmed
             let account = try await Account(name: name.trimmed, client: AppStoreClient(tokenProvider: { jwt }))
             token = ""

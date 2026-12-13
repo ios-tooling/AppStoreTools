@@ -162,7 +162,7 @@ public struct PurchaseLocale: RawRepresentable, Hashable, Sendable {
     public static let english = Self(rawValue: "en-US")
 }
 
-public struct PurchaseLocalization: Sendable {
+public struct PurchaseLocalization: Codable, Equatable, Sendable {
     public let locale: String
     public let name: String
     public let description: String?

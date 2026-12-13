@@ -22,6 +22,24 @@ func connect(keyID: String, issuer: String, pem: String) throws -> AppStoreClien
 
 You can also inject an async provider returning a short-lived raw JWT without the Bearer prefix. For public apps, keep privileged operations on your backend. Anyone with the token can use its permissions outside the library.
 
+## Publishing, TestFlight, reviews and reports
+
+[Management.md](Management.md) lists 362 operations generated from Apple OpenAPI 4.6.1. Use `client.management` for JSON documents, writes and downloads or `client.management.typed` for the 308 typed JSON operations. Follow cursors using `nextPage(after:)` on the same API.
+
+```swift
+let api = client.management
+let versions = try await api.typed.appsAppStoreVersionsGetToManyRelated(id: app.id)
+let groups = try await api.typed.appsBetaGroupsGetToManyRelated(id: app.id)
+let reviews = try await api.typed.appsCustomerReviewsGetToManyRelated(id: app.id, include: ["response"])
+let access = try await client.checkReadAccess(.analytics, appID: app.id)
+```
+
+Sales and finance operations return the original report bytes. Use `api.downloadAnalyticsSegment(id:)` to fetch a signed segment through Convey without sending an API token to the file URL. [StoreDesk](Examples/StoreDesk/README.md) shows management workflows and Keychain-backed signing on iOS and macOS.
+
+## Bulk purchases
+
+[Import and export JSON or CSV](Bulk.md), compare the file against Apple and apply a reviewed plan. You can resume by comparing the same file again.
+
 ## Prepare a purchase
 
 Use `client.purchases` for consumables, non-consumables and non-renewing subscriptions. This example writes an unsubmitted product. Double-check the permanent product ID and storefront list before calling it. **Setting availability replaces the full territory set.** Omitted storefronts lose availability.
@@ -134,7 +152,7 @@ By default GET requests retry at most twice for transient URL errors and HTTP 40
 
 ## Verification
 
-- Run `swift test` and `swift test -c release` for offline tests. The generated route tests cover methods, paths, query keys, authorization, body presence and response format. All 261 JSON methods decode typed fixtures generated from 168 Apple response schemas. Tests of deprecated methods intentionally emit warnings.
+- Run `swift test` and `swift test -c release` for offline tests. The generated route tests cover methods, paths, query keys, authorization, body presence and response format. All 569 JSON methods decode typed fixtures generated from 384 Apple response schemas. Tests of deprecated methods intentionally emit warnings.
 - Run `Scripts/test-apple.sh` with Xcode 26 or newer and an installed iPhone runtime to test macOS and iOS Simulator, including the Convey adapter. Use `Scripts/test-apple.sh macos` or `Scripts/test-apple.sh ios` for a single platform. Set `IOS_SIMULATOR_UDID` to choose a particular simulator. Linux runs offline fixtures using Swift Crypto for signing tests. Live transport is Apple-only.
 - For the opt-in read-only smoke test on a trusted Mac, supply `ASC_APP_ID` (numeric Apple ID) and either `ASC_TOKEN` or both `ASC_KEY_ID` and `ASC_KEY_PATH` through your environment. Supply `ASC_ISSUER_ID` only for team keys. Run `APPSTORETOOLS_LIVE=1 swift test --filter liveInAppPurchaseReads`. This requests at most one purchase and reads that product's details if present. It never submits or changes products. See [Live testing](LiveTesting.md) for the manual GitHub Actions option.
 

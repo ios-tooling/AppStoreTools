@@ -218,74 +218,11 @@ private struct NewPurchase: View {
     }
 }
 
-// Snapshot the full storefront set before offering any replacement.
-private struct Storefronts: Equatable {
-    var codes = Set<String>()
-    var includeFuture = false
-
-    static func load(_ api: InAppPurchases.Typed, id: String) async throws -> Self {
-        let resource: PurchaseModels.InAppPurchaseAvailability?
-        do {
-            resource = try await api.inAppPurchasesV2InAppPurchaseAvailabilityGetToOneRelated(id: id).data
-        } catch AppStoreError.http(status: 404, problems: _, retryAfter: _) {
-            return Self()
-        }
-        guard let resource else { return Self() }
-        guard let future = resource.attributes?.availableInNewTerritories else { throw AppStoreError.invalidResponse }
-        var result = Self(includeFuture: future)
-        var page: PurchaseModels.InAppPurchaseAvailabilityAvailableTerritoriesLinkagesResponse? =
-            try await api.inAppPurchaseAvailabilitiesAvailableTerritoriesGetToManyRelationship(id: resource.id, limit: 200)
-        while let current = page {
-            for link in current.data {
-                guard link.type == "territories", TerritoryCode(rawValue: link.id) != nil else {
-                    throw AppStoreError.invalidResponse
-                }
-                result.codes.insert(link.id)
-            }
-            page = try await api.nextPage(after: current)
-        }
-        return result
-    }
-}
-
-private struct BasePrice: Equatable {
-    var territory = ""
-    var amount = ""
-    var complex = false
-
-    static func load(_ api: InAppPurchases.Typed, id: String) async throws -> Self {
-        let schedule: PurchaseModels.InAppPurchasePriceSchedule?
-        do {
-            schedule = try await api.inAppPurchasesV2IapPriceScheduleGetToOneRelated(id: id, include: ["baseTerritory"]).data
-        } catch AppStoreError.http(status: 404, problems: _, retryAfter: _) {
-            return Self()
-        }
-        guard let schedule else { return Self() }
-        let prices = try await api.inAppPurchasePriceSchedulesManualPricesGetToManyRelated(
-            id: schedule.id, limit: 2, include: ["inAppPurchasePricePoint", "territory"]
-        )
-        guard let territory = schedule.relationships?.baseTerritory?.data?.id,
-              prices.data.count == 1, prices.links?.next == nil, let current = prices.data.first,
-              current.attributes?.startDate == nil, current.attributes?.endDate == nil,
-              current.relationships?.territory?.data?.id == territory,
-              let pointID = current.relationships?.inAppPurchasePricePoint?.data?.id else {
-            return Self(complex: true)
-        }
-        for related in prices.included {
-            if case .inAppPurchasePricePoint(let point) = related, point.id == pointID,
-               let price = point.attributes?.customerPrice {
-                return Self(territory: territory, amount: price)
-            }
-        }
-        throw AppStoreError.invalidResponse
-    }
-}
-
 private enum PurchaseEdit: Identifiable {
     case metadata
     case translation(ProductTranslation?)
-    case price(BasePrice)
-    case availability(Storefronts)
+    case price(PurchaseBasePrice)
+    case availability(PurchaseStorefronts)
     case screenshot
     case submit
 
@@ -307,8 +244,8 @@ private struct PurchaseInspector: View {
     @State var item: PurchaseProduct
     let onRefresh: (PurchaseProduct) -> Void
     @State private var translations: [ProductTranslation]?
-    @State private var storefronts: Storefronts?
-    @State private var price: BasePrice?
+    @State private var storefronts: PurchaseStorefronts?
+    @State private var price: PurchaseBasePrice?
     @State private var screenshot: String?
     @State private var edit: PurchaseEdit?
     @State private var loading = false
@@ -398,9 +335,9 @@ private struct PurchaseInspector: View {
         }
         do { translations = try await item.localizations() }
         catch { translations = nil; issue = StoreIssue.message(error) }
-        do { price = try await BasePrice.load(api, id: item.id) }
+        do { price = try await PurchaseBasePrice.load(api, id: item.id) }
         catch { price = nil; issue = StoreIssue.message(error) }
-        do { storefronts = try await Storefronts.load(api, id: item.id) }
+        do { storefronts = try await PurchaseStorefronts.load(api, id: item.id) }
         catch { storefronts = nil; issue = StoreIssue.message(error) }
         do {
             let shot = try await api.inAppPurchasesV2AppStoreReviewScreenshotGetToOneRelated(id: item.id).data
@@ -427,7 +364,7 @@ private struct PurchaseEditor: View {
     @State private var locale = ""
     @State private var territory = ""
     @State private var amount = ""
-    @State private var selected = Storefronts()
+    @State private var selected = PurchaseStorefronts()
     @State private var markets = [PurchaseModels.Territory]()
     @State private var filter = ""
     @State private var screenshot: PurchaseReviewScreenshot?
@@ -670,11 +607,11 @@ private struct PurchaseEditor: View {
                 }
             case .price(let old):
                 guard let price else { return }
-                guard try await BasePrice.load(client.inAppPurchases.typed, id: item.id) == old
+                guard try await PurchaseBasePrice.load(client.inAppPurchases.typed, id: item.id) == old
                 else { issue = stale; return }
                 try await item.setPrice(price, territory: territory)
             case .availability(let old):
-                guard try await Storefronts.load(client.inAppPurchases.typed, id: item.id) == old
+                guard try await PurchaseStorefronts.load(client.inAppPurchases.typed, id: item.id) == old
                 else { issue = stale; return }
                 try await item.setAvailability(territories: selected.codes.sorted(), availableInNewTerritories: selected.includeFuture)
             case .screenshot:
