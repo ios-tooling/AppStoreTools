@@ -32,3 +32,19 @@ import Testing
         filterReportType: ["SALES"], filterReportSubType: ["SUMMARY"], filterFrequency: ["DAILY"])
     #expect(bytes == Data([31,139,8]))
 }
+
+@Test func permissionChecksOnlyUseGET() async throws {
+    for (status, expected) in [(200, ReadAccess.allowed), (403, .denied), (401, .unauthorized), (404, .unknown)] {
+        let client = AppStoreClient(tokenProvider: { "fixture" }, retryPolicy: .disabled) { request in
+            let url = try #require(request.url)
+            #expect(request.httpMethod == "GET")
+            #expect(url.path.hasPrefix("/v1/apps/42/"))
+            #expect(url.query == "limit=1")
+            return (Data(#"{"data":[]}"#.utf8), try #require(HTTPURLResponse(url: url, statusCode: status, httpVersion: nil, headerFields: nil)))
+        }
+        for resource in StoreRead.allCases {
+            let actual = try await client.checkReadAccess(resource, appID: "42")
+            #expect(actual == expected)
+        }
+    }
+}

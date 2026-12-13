@@ -70,6 +70,8 @@ private struct Account: Identifiable {
     let name: String
     let client: AppStoreClient
     var apps: [AppStoreTools.App]
+    var identity = "Session JWT"
+    var issue: String?
 
     init(id: UUID = UUID(), name: String, client: AppStoreClient) async throws {
         self.id = id
@@ -78,12 +80,13 @@ private struct Account: Identifiable {
         apps = try await client.apps().sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
     }
 
-    #if os(macOS)
-        init(session: SavedSession) async throws {
-            let provider = try session.makeProvider()
-            try await self.init(id: session.id, name: session.name, client: AppStoreClient(tokenProvider: provider))
-        }
-    #endif
+    init(session: SavedSession) throws {
+        id = session.id
+        name = session.name
+        identity = session.issuerID.map { "Team " + $0 } ?? "Individual key"
+        client = AppStoreClient(tokenProvider: try session.makeProvider())
+        apps = []
+    }
 }
 
 // A subscription change runs inline, so lock the window's selection until the write finishes.
@@ -100,9 +103,8 @@ private struct WorkspaceView: View {
     @State private var adding = false
     @State private var refreshing = false
     @State private var problem: String?
-    #if os(macOS)
-        @State private var restoring = true
-    #endif
+    @State private var restoring = true
+    @AppStorage("activeKeyAccount") private var lastID = ""
 
     private var account: Account? {
         accounts.first { $0.id == accountID }
@@ -110,7 +112,7 @@ private struct WorkspaceView: View {
 
     var body: some View {
         Group {
-            if let account {
+            if let account, !restoring {
                 NavigationSplitView {
                     let filtered = account.apps.filter {
                         query.isEmpty || $0.name.localizedCaseInsensitiveContains(query)
@@ -131,9 +133,7 @@ private struct WorkspaceView: View {
                                 Button("Disconnect", systemImage: "rectangle.portrait.and.arrow.right", role: .destructive) {
                                     accounts.removeAll { $0.id == account.id }
                                     select(accounts.first)
-                                    #if os(macOS)
                                         Task { await forget(account.id) }
-                                    #endif
                                 }
                             } label: {
                                 Label(account.name, systemImage: "person.crop.circle.fill")
@@ -142,7 +142,11 @@ private struct WorkspaceView: View {
                             .disabled(refreshing)
                         }
                         Section("Apps · \(account.apps.count)") {
-                            if let problem {
+                            Text(account.identity).font(.caption).textSelection(.enabled)
+                            Label(account.issue == nil ? "Connected" : "Connection failed",
+                                  systemImage: account.issue == nil ? "checkmark.circle" : "exclamationmark.circle")
+                                .font(.caption)
+                            if let problem = problem ?? account.issue {
                                 Text(problem).foregroundStyle(.orange)
                             }
                             if account.apps.isEmpty {
@@ -187,16 +191,12 @@ private struct WorkspaceView: View {
                 .disabled(activity.savingSubscription)
                 .environment(activity)
             } else {
-                #if os(macOS)
                     if restoring {
                         ProgressView("Checking for a saved connection…")
                             .task { await restore() }
                     } else {
                         ConnectView(onConnect: add, restoreProblem: problem)
                     }
-                #else
-                    ConnectView(onConnect: add)
-                #endif
             }
         }
         .sheet(isPresented: $adding) {
@@ -207,37 +207,30 @@ private struct WorkspaceView: View {
         }
     }
 
-    #if os(macOS)
-        private func restore() async {
-            defer { restoring = false }
-            let session: SavedSession
-            do {
-                guard let saved = try await SessionKeychain.shared.load() else { return }
-                session = saved
-            } catch {
-                problem = "Couldn’t access the saved connection in Keychain. Connect again."
-                return
+    private func restore() async {
+        defer { restoring = false }
+        do {
+            let sessions = try await SessionKeychain.shared.load()
+            for session in sessions {
+                var record = try Account(session: session)
+                do {
+                    record.apps = try await record.client.apps().sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
+                } catch { record.issue = StoreIssue.message(error) }
+                accounts.append(record)
             }
-            do {
-                let account = try await Account(session: session)
-                add(account, nil)
-            } catch is AppStoreTokenProvider.ConfigurationError {
-                problem = "The saved key is invalid. Connect again with a valid .p8 file."
-                await forget(session.id)
-            } catch {
-                problem = StoreIssue.message(error)
-                if case AppStoreError.http(401, _, _) = error { await forget(session.id) }
-            }
+            select(accounts.first { $0.id.uuidString == lastID } ?? accounts.first)
+        } catch {
+            problem = "Couldn’t restore all connections. Check Keychain access and the saved keys."
         }
+    }
 
-        private func forget(_ id: UUID) async {
-            do {
-                try await SessionKeychain.shared.remove(id: id)
-            } catch {
-                problem = "Couldn’t remove the saved key from Keychain. StoreDesk may reconnect automatically."
-            }
+    private func forget(_ id: UUID) async {
+        do {
+            try await SessionKeychain.shared.remove(id: id)
+        } catch {
+            problem = "Couldn’t remove the saved key from Keychain. StoreDesk may reconnect automatically."
         }
-    #endif
+    }
 
     private func add(_ account: Account, _ warning: String?) {
         accounts.append(account)
@@ -250,6 +243,7 @@ private struct WorkspaceView: View {
         query = ""
         problem = nil
         accountID = account?.id
+        if let account, account.identity != "Session JWT" { lastID = account.id.uuidString }
         #if os(macOS)
         appID = account?.apps.first?.id
         #else
@@ -265,13 +259,14 @@ private struct WorkspaceView: View {
             let apps = try await account.client.apps().sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
             guard let index = accounts.firstIndex(where: { $0.id == account.id }) else { return }
             accounts[index].apps = apps
+            accounts[index].issue = nil
             if !apps.contains(where: { $0.id == appID }) { appID = nil }
             problem = nil
         } catch {
+            if let index = accounts.firstIndex(where: { $0.id == account.id }) {
+                accounts[index].issue = StoreIssue.message(error)
+            }
             problem = StoreIssue.message(error)
-            #if os(macOS)
-                if case AppStoreError.http(401, _, _) = error { await forget(account.id) }
-            #endif
         }
     }
 }
@@ -295,6 +290,11 @@ private struct CatalogView: View {
                     }
                 }
                 .padding(.vertical, 12)
+            }
+            Section("Account") {
+                NavigationLink {
+                    AccessView(client: account.client, app: app, identity: account.identity)
+                } label: { Label("Connection and permissions", systemImage: "person.badge.key") }
             }
             Section("Publishing") {
                 management(.metadata, "text.book.closed")
@@ -402,14 +402,12 @@ private struct ConnectView: View {
                             Text("Choose a different label or disconnect the existing account first.")
                                 .font(.caption).foregroundStyle(.orange)
                         }
-                        #if os(macOS)
                         Picker("Sign in with", selection: $credential) {
                             Text("JWT").tag(Credential.token)
                             Text("Team key").tag(Credential.team)
                             Text("Individual key").tag(Credential.individual)
                         }
                         .pickerStyle(.segmented).labelsHidden()
-                        #endif
                         if credential == .token {
                             SecureField("Short-lived JWT", text: $token)
                                 .autocorrectionDisabled()
@@ -450,7 +448,7 @@ private struct ConnectView: View {
                     .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 18))
                     .disabled(busy)
                     Label(credential == .token ? "Pasted tokens stay in memory for this session."
-                          : "StoreDesk saves your .p8 private key and account details in this Mac’s Keychain to reconnect automatically.",
+                          : "StoreDesk saves your .p8 private key and account details in this device’s Keychain to reconnect automatically.",
                           systemImage: "lock")
                         .font(.caption).foregroundStyle(.secondary)
                 }
@@ -488,11 +486,11 @@ private struct ConnectView: View {
         busy = true
         defer { busy = false }
         do {
-            #if os(macOS)
                 if credential != .token {
                     let session = SavedSession(id: UUID(), name: name.trimmed, keyID: keyID.trimmed,
                                                issuerID: credential == .team ? issuer.trimmed : nil, privateKeyPEM: keyPEM)
-                    let account = try await Account(session: session)
+                    var account = try Account(session: session)
+                    account.apps = try await account.client.apps().sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
                     token = ""
                     keyPEM = ""
                     var warning: String?
@@ -504,7 +502,6 @@ private struct ConnectView: View {
                     onConnect(account, warning)
                     return
                 }
-            #endif
             let jwt = token.trimmed
             let account = try await Account(name: name.trimmed, client: AppStoreClient(tokenProvider: { jwt }))
             token = ""
